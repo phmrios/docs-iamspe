@@ -1,3 +1,7 @@
 node_modules/
 .DS_Store
 *.log
+
+# Calculadora de álcool: publica só o HTML gerado
+/ferramentas/calculadora de alcool/*
+!/ferramentas/calculadora de alcool/calculadora-clinica-alcool.html

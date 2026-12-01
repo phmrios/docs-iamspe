@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Calculadora Clínica de Consumo de Álcool</title>
+<style>:root{
+  --fundo:#F8FAF9;--sup:#FFFFFF;--sup2:#EEF3F0;--texto:#17211C;--texto2:#4A5850;--linha:#D3DDD7;--borda:#6F7F76;
+  --acao:#047857;--acao-texto:#FFFFFF;--foco:#1D4ED8;
+  --crit:#A11212;--crit-f:#FDECEC;--aten:#7A4300;--aten-f:#FFF4DF;--info:#1B4B7A;--info-f:#EAF2FB;
+  --graf:#4A6FA5;--graf-vazio:#FFFFFF;--topo:56px;--barra:0px;
+  color-scheme:light
+}
+:root[data-tema="escuro"]{
+  --fundo:#101613;--sup:#18201C;--sup2:#222C27;--texto:#E8EFEB;--texto2:#B0BDB6;--linha:#35423B;--borda:#8A9A91;
+  --acao:#4FCB9C;--acao-texto:#08251A;--foco:#8DB8FF;
+  --crit:#FFB0AB;--crit-f:#3C1919;--aten:#FFD08A;--aten-f:#382A12;--info:#A9CDF5;--info-f:#17293C;
+  --graf:#86A9DB;--graf-vazio:#18201C;color-scheme:dark
+}
+@media (prefers-color-scheme:dark){:root[data-tema="auto"]{
+  --fundo:#101613;--sup:#18201C;--sup2:#222C27;--texto:#E8EFEB;--texto2:#B0BDB6;--linha:#35423B;--borda:#8A9A91;
+  --acao:#4FCB9C;--acao-texto:#08251A;--foco:#8DB8FF;
+  --crit:#FFB0AB;--crit-f:#3C1919;--aten:#FFD08A;--aten-f:#382A12;--info:#A9CDF5;--info-f:#17293C;
+  --graf:#86A9DB;--graf-vazio:#18201C;color-scheme:dark
+}}
+*{box-sizing:border-box}
+html{font-size:100%;scroll-padding-top:calc(var(--topo) + 12px);scroll-padding-bottom:calc(var(--barra) + 16px);scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fundo);color:var(--texto);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+h1,h2,h3,h4,p,ul,ol,dl,dd,fieldset{margin:0}
+h2{font-size:1.25rem;line-height:1.3}h3{font-size:1.0625rem;line-height:1.35}h4{font-size:1rem}
+[hidden]{display:none!important}
+a{color:var(--acao)}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+main:focus{outline:none}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pular{position:absolute;left:8px;top:-100px;z-index:30;background:var(--sup);padding:12px;border-radius:6px}
+.pular:focus{top:8px}
+.voltar{display:flex;align-items:center;align-self:flex-start;min-height:44px;margin-bottom:-12px;font-size:.875rem;font-weight:600;text-decoration:none}
+.voltar:hover{text-decoration:underline}
+
+/* Controles */
+button,select,input,textarea{font:inherit;color:inherit;font-variant-numeric:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--borda);border-radius:6px;background:var(--sup);cursor:pointer}
+button:hover{background:var(--sup2)}
+button.prim{background:var(--acao);border-color:var(--acao);color:var(--acao-texto);font-weight:600}
+button.perigo{color:var(--crit);border-color:var(--crit)}
+button:disabled{color:var(--texto2);border-style:dashed;cursor:not-allowed}
+input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid var(--borda);border-radius:6px;background:var(--sup)}
+select{text-overflow:ellipsis}
+textarea{line-height:1.5;resize:vertical}
+input[aria-invalid=true]{border:2px solid var(--crit)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--acao)}
+label{font-weight:500}
+.opcao{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding:8px 4px;font-weight:400}
+.campo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dica{font-size:.875rem;color:var(--texto2)}
+.erro{font-size:.875rem;color:var(--crit);font-weight:600}
+.alerta-txt{font-size:.875rem;color:var(--aten)}
+.erro:empty,.alerta-txt:empty{display:none}
+.grade{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pilha{display:flex;flex-direction:column;gap:16px}
+.pilha h3+.linha{margin-top:8px}
+.pilha>*,.grade>*{min-width:0}
+fieldset{border:1px solid var(--linha);border-radius:6px;padding:12px 16px 16px;min-width:0}
+legend{font-weight:600;padding:0 4px}
+
+/* Cabeçalho */
+#cabecalho{position:sticky;top:0;z-index:20;background:var(--sup);border-bottom:1px solid var(--linha);padding:calc(4px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left))}
+.cab{display:flex;align-items:center;gap:8px;max-width:1440px;margin:auto}
+.cab h1{font-size:1rem;line-height:1.2;margin-right:auto;min-width:0}
+.cab h1 small{font-weight:400;color:var(--texto2);white-space:nowrap}
+.cab .campo{flex-direction:row;align-items:center}
+.cab select{width:auto}
+.menu{position:relative}
+.menu>.caixa{position:absolute;right:0;top:calc(100% + 8px);width:min(20rem,calc(100vw - 32px));max-height:calc(100vh - var(--topo) - 24px);overflow:auto;background:var(--sup);border:1px solid var(--borda);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.menu .par{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu .caixa .campo{flex-direction:column;align-items:stretch}
+.menu .caixa select{width:100%}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:24px;max-width:1440px;margin:auto;padding:24px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left));align-items:start}
+main{display:flex;flex-direction:column;gap:24px;min-width:0}
+main>div:empty{display:none}
+#r-modulos{display:flex;flex-direction:column;gap:12px}
+.bloco{background:var(--sup);border:1px solid var(--linha);border-radius:8px;padding:16px}
+.faixa{border:1px solid;border-left-width:6px;border-radius:6px;padding:12px 16px}
+.critico{color:var(--crit);background:var(--crit-f);border-color:var(--crit)}
+.atencao{color:var(--aten);background:var(--aten-f);border-color:var(--aten)}
+.info{color:var(--info);background:var(--info-f);border-color:var(--info)}
+.faixa p,.faixa li{color:var(--texto)}
+.faixa a{color:inherit}
+.faixa strong{display:block}
+.lista{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.etq{display:inline-block;font-size:.8125rem;font-weight:600;line-height:1.3;padding:2px 8px;border:1px solid var(--borda);border-radius:4px;background:var(--sup);color:var(--texto)}
+.etq.atencao,.etq.critico,.etq.info{color:var(--c);border-color:var(--c)}
+.etq.atencao{--c:var(--aten);background:var(--aten-f)}.etq.critico{--c:var(--crit);background:var(--crit-f)}.etq.info{--c:var(--info);background:var(--info-f)}
+
+/* Pesquisa */
+.busca{position:relative}
+.sugestoes{list-style:none;margin:4px 0 0;padding:4px;border:1px solid var(--borda);border-radius:6px;background:var(--sup);max-height:18rem;overflow:auto}
+.sugestoes li{padding:10px 12px;min-height:44px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sugestoes li[aria-selected=true]{background:var(--acao);color:var(--acao-texto)}
+.sugestoes li:hover:not([aria-selected=true]){background:var(--sup2)}
+
+/* Tabelas */
+table{width:100%;border-collapse:collapse}
+caption{text-align:left;font-weight:600;padding-bottom:8px}
+th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--linha);overflow-wrap:break-word}
+th{font-size:.875rem;color:var(--texto2);overflow-wrap:normal}
+td.num,th.num{text-align:right}
+.registros{table-layout:fixed}
+.registros td{padding:8px 4px}.registros th{padding:8px 4px}
+.registros td .campo+.campo{margin-top:4px}
+.registros td .campo>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.registros .acoes{display:flex;flex-direction:column;gap:4px}
+.registros .acoes button{padding:8px 4px}
+.c-nome{width:22%}.c-val{width:17%}.c-abv{width:10%}.c-qtd{width:11%}.c-freq{width:18%}.c-res{width:11%}.c-ac{width:11%}
+
+/* Módulos */
+details.modulo{background:var(--sup);border:1px solid var(--linha);border-radius:8px}
+details.modulo>summary{padding:12px 16px;cursor:pointer;min-height:44px;border-radius:8px}
+details.modulo>summary h2{display:inline;font-size:1.0625rem}
+details.modulo>summary .sub{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:4px;color:var(--texto2);font-size:.9375rem}
+details.modulo>.corpo{padding:8px 16px 16px;display:flex;flex-direction:column;gap:16px}
+details.ajuda>summary,details.sec>summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--acao);font-weight:500}
+details.ajuda>.corpo,details.sec>.corpo{padding:4px 0 8px;display:flex;flex-direction:column;gap:8px}
+.questao .num-q{font-weight:600}
+.cartao{border:1px solid var(--linha);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.cartao.sel{border:2px solid var(--acao)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:.875rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--texto);font-family:inherit}
+.barra-regra{height:10px;border:1px solid var(--borda);border-radius:4px;background:var(--sup);margin-top:4px;position:relative}
+.barra-regra i{display:block;height:100%;background:var(--graf);border-radius:3px 0 0 3px}
+.barra-regra b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--texto)}
+
+/* Painel */
+#painel{position:sticky;top:calc(var(--topo) + 24px);max-height:calc(100vh - var(--topo) - 48px);overflow:auto;background:var(--sup);border:1px solid var(--linha);border-radius:8px}
+.pn-topo{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--linha)}
+.pn-topo .res{margin-right:auto;min-width:0}
+.pn-corpo{padding:16px;display:flex;flex-direction:column;gap:16px}
+.kpi{border-bottom:1px solid var(--linha);padding-bottom:12px}
+.kpi dt{font-weight:500}
+.kpi dd{margin:0}
+.kpi .v{font-size:1.625rem;font-weight:650;line-height:1.25}
+.kpi .v.desc{font-size:1.0625rem;font-weight:500;color:var(--texto2)}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--barra) + 12px);pointer-events:none;z-index:40;background:var(--texto);color:var(--fundo);padding:12px 16px;border-radius:6px;max-width:calc(100vw - 32px)}
+#aviso:empty{display:none}
+dialog{border:1px solid var(--borda);border-radius:8px;background:var(--sup);color:var(--texto);padding:24px;max-width:min(28rem,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#impressao{display:none}
+
+.cartoes .registros,.cartoes .registros tbody{display:block}
+.cartoes .registros thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cartoes .registros tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:12px;border:1px solid var(--linha);border-radius:8px;padding:12px;margin-bottom:12px}
+.cartoes .registros td{display:block;border:0;padding:0;min-width:0}
+.cartoes .registros td.c-nome,.cartoes .registros td.c-ac,.cartoes .registros td.c-res{width:auto;grid-column:1/-1}
+.cartoes .registros td .campo>label{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+.cartoes .registros .acoes{flex-direction:row}
+.cartoes .registros .acoes button{flex:1;padding:8px}
+.cartoes .c-nome,.cartoes .c-val,.cartoes .c-abv,.cartoes .c-qtd,.cartoes .c-freq,.cartoes .c-res,.cartoes .c-ac{width:auto}
+.estreita .layout{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:16px;padding-bottom:calc(var(--barra) + 24px)}
+.estreita #painel{position:fixed;z-index:15;left:0;right:0;bottom:0;top:auto;max-height:min(70vh,calc(100vh - var(--topo) - 16px));border-radius:8px 8px 0 0;border-width:1px 0 0;border-color:var(--borda);padding-bottom:env(safe-area-inset-bottom)}
+.estreita.digitando #painel{position:static;max-height:none}
+.estreita .pn-topo{position:sticky;top:0;background:var(--sup);z-index:1}
+.estreita .largas{display:none}
+.estreita .empilha,.estreita .empilha tbody,.estreita .empilha tr,.estreita .empilha td,.estreita .empilha th[scope=row]{display:block;width:auto}
+.estreita .empilha thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cartoes .registros caption,.estreita .empilha caption{display:block}
+.estreita .empilha td,.estreita .empilha th{overflow-wrap:anywhere}
+.estreita .empilha tr{border:1px solid var(--linha);border-radius:8px;padding:8px;margin-bottom:8px}
+.estreita .empilha td,.estreita .empilha th[scope=row]{border:0;padding:4px 8px;text-align:left}
+.compacta .cab{flex-wrap:wrap}
+.compacta .cab h1{font-size:.9375rem;flex:1 1 calc(100% - 9rem);min-width:8rem}
+.compacta .cab h1 small{display:block}
+.compacta .menu{order:1}
+.compacta .cab>.campo{order:2;flex:1 1 calc(50% - 4px);max-width:100%}
+.compacta .cab>.campo select{width:100%}
+.compacta .menu{position:static}
+.compacta .menu>.caixa{left:16px;right:16px;top:calc(100% + 4px);width:auto}
+.compacta .bloco{padding:12px}
+@media (max-height:420px){#cabecalho{position:static}html{scroll-padding-top:12px}#painel{top:12px;max-height:calc(100vh - 24px)}}
+@media (forced-colors:active){.sugestoes li[aria-selected=true]{outline:2px solid}.barra-regra i{background:CanvasText}}
+@media print{
+  @page{size:A4;margin:18mm 16mm}
+  html{font-size:100%!important}
+  body{background:#fff;color:#000}
+  body>*{display:none!important}
+  body>#impressao{display:block!important;color:#000;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;orphans:3;widows:3}
+  #impressao h2{font-size:1.15em;margin:0 0 .5em;break-after:avoid}
+  #impressao .tit{font-weight:700;break-after:avoid}
+  #impressao p{margin:0;min-height:1em}
+}
+</style>
+</head>
+<body>
+<a class="pular" href="#principal">Ir para a calculadora</a>
+<header id="cabecalho"></header>
+<div class="layout" id="tela">
+  <main id="principal" tabindex="-1">
+    <a class="voltar" href="../index.html">← Voltar para Ferramentas</a>
+    <p id="nota" class="dica">Ferramenta auxiliar. Não substitui a avaliação médica. Os critérios seguem as fontes citadas e não passaram por revisão médica formal.</p>
+    <div id="r-criticos"></div>
+    <div id="r-calculadora"></div>
+    <div id="r-modulos"></div>
+  </main>
+  <aside id="painel" aria-label="Resultados"></aside>
+</div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<div id="anuncio" class="oculto" role="status" aria-live="polite"></div>
+<dialog id="dialogo"></dialog>
+<section id="impressao" aria-hidden="true"></section>
+<noscript><p>Esta ferramenta requer JavaScript. Abra o arquivo em um navegador com JavaScript ativo. Alguns visualizadores de arquivos bloqueiam scripts.</p></noscript>
+<script>'use strict';
+/* DADOS DE REFERÊNCIA: imutáveis. Todas as fontes foram consultadas em CONSULTA. */
+const VERSAO = '1.2.0';
+const CONSULTA = '01/12/2026';
+const congelar = o => { Object.values(o).forEach(v => v && typeof v === 'object' && congelar(v)); return Object.freeze(o); };
+
+/* Dose inicial: 14 g (Estados Unidos). Decisão do responsável pelo produto. Não é uma definição brasileira. */
+const DOSE_PADRAO = 'us';
+const DOSES = congelar([
+  { id: 'uk', nome: 'Reino Unido: unidade de 8 g', g: 8, fonte: 'GOV.UK, Delivering better oral health, cap. 12: "One unit equals 10ml or 8g of pure alcohol".', url: 'https://www.gov.uk/government/publications/delivering-better-oral-health-an-evidence-based-toolkit-for-prevention/chapter-12-alcohol' },
+  { id: 'audit', nome: 'AUDIT (manual da OMS): cerca de 10 g', g: 10, fonte: 'OMS, manual do AUDIT, 2ª ed., 2001: "approximately 10 grams of pure ethanol". O mesmo manual dá exemplos de cerca de 13 g.', url: 'https://www.paho.org/sites/default/files/Auditmanual_ENG.pdf' },
+  { id: 'au', nome: 'Austrália: 10 g', g: 10, fonte: 'NHMRC, v2.1, 2020: "A standard drink contains 10 grams of pure alcohol".', url: 'https://files.magicapp.org/guideline/aea00eaa-83da-4989-b63f-501caf260e56/published_guideline_4630-2_1.pdf' },
+  { id: 'ca', nome: 'Canadá: 13,45 g', g: 13.45, fonte: 'CCSA, relatório final, 2023: "17.05 millilitres or 13.45 grams of pure alcohol".', url: 'https://www.ccsa.ca/sites/default/files/2023-01/CCSA_Canadas_Guidance_on_Alcohol_and_Health_Final_Report_en.pdf' },
+  { id: 'us', nome: 'Estados Unidos: 14 g', g: 14, fonte: 'CDC, Standard Drink Sizes: "0.6 ounces (14 grams) of pure alcohol". A página do NIAAA sobre padrões de consumo também usa 14 g.', url: 'https://www.cdc.gov/alcohol/standard-drink-sizes/index.html' }
+]);
+
+const CATALOGO = congelar([
+  ['Cervejas', 'Cerveja Pilsen (lata)', 350, 5, 1], ['Cervejas', 'Cerveja Pilsen (garrafa)', 600, 5, 1],
+  ['Cervejas', 'Cerveja Pilsen (chope)', 300, 5], ['Cervejas', 'Cerveja Pilsen (long neck)', 330, 5],
+  ['Cervejas', 'Cerveja IPA', 473, 6, 1], ['Cervejas', 'Cerveja Stout', 473, 6],
+  ['Vinhos', 'Vinho tinto (taça)', 150, 13, 1], ['Vinhos', 'Vinho branco (taça)', 150, 12],
+  ['Vinhos', 'Vinho rosé (taça)', 150, 12], ['Vinhos', 'Vinho (garrafa)', 750, 13],
+  ['Espumantes', 'Espumante (taça)', 120, 12],
+  ['Destilados', 'Cachaça (dose)', 50, 40, 1], ['Destilados', 'Vodka (dose)', 50, 40, 1], ['Destilados', 'Whisky (dose)', 50, 40, 1],
+  ['Destilados', 'Gin (dose)', 50, 40], ['Destilados', 'Rum (dose)', 50, 40], ['Destilados', 'Tequila (dose)', 50, 38],
+  ['Licores', 'Licor (dose)', 50, 25], ['Saquê', 'Saquê (dose)', 60, 15],
+  ['Coquetéis', 'Caipirinha (receita desconhecida)', 300, 13], ['Coquetéis', 'Gin-tônica (receita desconhecida)', 350, 9],
+  ['Coquetéis', 'Coquetel (receita desconhecida)', 200, 12]
+].map(([categoria, nome, mL, abv, atalho], i) => ({ id: 'cat' + i, categoria, nome, mL, abv, atalho: !!atalho })));
+
+const OK = { ok: true };
+const F = {
+  niaaa: { inst: 'NIAAA', versao: '2026-01/r1', ano: '2026', url: 'https://www.niaaa.nih.gov/alcohols-effects-health/alcohol-drinking-patterns', pub: 'Understanding Alcohol Drinking Patterns. Atualização: janeiro de 2026', doseG: 14, unidade: 'doses de 14 g' },
+  cdc: { inst: 'CDC', versao: '2025-01-14/r1', ano: '2025', url: 'https://www.cdc.gov/alcohol/about-alcohol-use/index.html', pub: 'About Alcohol Use. Página de 14/01/2025. Dose de 14 g: página Standard Drink Sizes', doseG: 14, unidade: 'doses de 14 g' },
+  uk: { inst: 'Reino Unido', versao: '2016-08/r1', ano: '2016', url: 'https://assets.publishing.service.gov.uk/media/5a80b7ed40f0b623026951db/UK_CMOs__report.pdf', pub: 'UK Chief Medical Officers’ Low Risk Drinking Guidelines. Agosto de 2016', doseG: 8, unidade: 'unidades de 8 g' },
+  ca: { inst: 'Canadá', versao: '2023-01/r1', ano: '2023', url: DOSES[3].url, pub: 'CCSA, Canada’s Guidance on Alcohol and Health: Final Report. Janeiro de 2023', doseG: 13.45, unidade: 'doses de 13,45 g' },
+  au: { inst: 'Austrália', versao: 'v2.1-2020-12-08/r1', ano: '2020', url: DOSES[2].url, pub: 'NHMRC, Australian Guidelines to Reduce Health Risks from Drinking Alcohol, v2.1. 08/12/2020', doseG: 10, unidade: 'doses de 10 g' },
+  oms: { inst: 'OMS', versao: 'IMR459-2026-12/r1', ano: 'sem data na página', url: 'https://www.who.int/data/gho/indicator-metadata-registry/imr-details/459', pub: 'GHO, indicador 459: Alcohol, heavy episodic drinking (population) past 30 days', emGramas: true, unidade: 'g de etanol' },
+  ms: { inst: 'Ministério da Saúde', versao: 'vigitel-2023/r1', ano: '2023', url: 'https://svs.aids.gov.br/daent/cgdnt/vigitel/vigitel-2006-2023-alcool-tabagismo.pdf', pub: 'Vigitel Brasil 2006-2023: tabagismo e consumo abusivo de álcool. ISBN 978-65-5993-525-3', unidade: 'doses relatadas (lata, taça ou dose de destilado)' }
+};
+const MEDIA = 'A ferramenta usa a média semanal do período. O consumo de uma semana específica pode ser diferente.';
+const ADULTO = 'A fonte cita homens e mulheres. O uso a partir de 18 anos é uma decisão local.';
+
+const REGRAS = congelar([
+  { ...F.ms, id: 'ms-abusivo', titulo: 'Consumo abusivo em uma ocasião', janela: 'ocasiao', janelaTxt: 'Uma ocasião nos últimos 30 dias', ultimos30: true, contagemRelatada: true, op: '>=', limite: { M: 5, F: 4 }, idadeMin: 18, populacao: 'Adultos a partir de 18 anos', criterio: '5 ou mais doses (homem) ou 4 ou mais doses (mulher), em uma única ocasião, nos últimos 30 dias.', limitacoes: 'Indicador de inquérito populacional, não limite individual de baixo risco. A fonte não define a dose em gramas. A ferramenta não converte gramas para esta regra.', doc: OK },
+  { ...F.ms, id: 'ms-limite', versao: 'nenhuma', ano: 'não se aplica', url: '', pub: 'Nenhuma publicação localizada', titulo: 'Limite individual de baixo risco', janela: 'nenhuma', janelaTxt: 'Não definida', populacao: 'Não definida', criterio: 'Nenhum critério ativo.', limitacoes: 'A busca não foi exaustiva.', doc: { ok: false, motivo: 'Não foi localizada publicação do Ministério da Saúde com limite individual em gramas.' } },
+  { ...F.oms, id: 'oms-hed', titulo: 'Consumo episódico pesado', janela: 'ocasiao', janelaTxt: 'Uma ocasião nos últimos 30 dias', ultimos30: true, op: '>=', limite: 60, idadeMin: 15, populacao: 'Pessoas a partir de 15 anos', criterio: '60 g ou mais de álcool puro em pelo menos uma ocasião nos últimos 30 dias.', limitacoes: 'Indicador populacional. Não é um limite individual de baixo risco.', doc: OK },
+  { ...F.oms, id: 'oms-limite', versao: '2024-06-28/r1', ano: '2024', url: 'https://www.who.int/news-room/fact-sheets/detail/alcohol', pub: 'Fact sheet: Alcohol. 28/06/2024', titulo: 'Limite individual de baixo risco', janela: 'nenhuma', janelaTxt: 'Não definida', populacao: 'Geral', criterio: 'A página não define limite. Ela afirma que nenhuma forma de consumo é isenta de risco.', limitacoes: 'A ausência de limite numérico não indica segurança.', doc: OK },
+  { ...F.niaaa, id: 'niaaa-binge', titulo: 'Binge drinking', janela: 'horas', horas: 2, janelaTxt: 'Cerca de 2 horas', op: '>=', limite: { M: 5, F: 4 }, idadeMin: 18, populacao: 'Adulto típico, por sexo', criterio: 'Padrão que eleva a alcoolemia a 0,08% ou mais. No adulto típico: 5 ou mais doses (homem) ou 4 ou mais (mulher) em cerca de 2 horas.', limitacoes: 'A ferramenta compara só doses e tempo. Ela não estima alcoolemia. "Cerca de 2 horas" foi implementado como até 2 horas. ' + ADULTO, doc: OK },
+  { ...F.niaaa, id: 'niaaa-pesado-dia', titulo: 'Consumo pesado: critério diário', janela: 'dia', janelaTxt: 'Qualquer dia', op: '>=', limite: { M: 5, F: 4 }, idadeMin: 18, populacao: 'Homens e mulheres', criterio: '5 ou mais doses (homem) ou 4 ou mais (mulher) em qualquer dia. A fonte liga este critério ao semanal com "ou": basta um.', limitacoes: 'A ferramenta avalia só os dias descritos como episódio. ' + ADULTO, doc: OK },
+  { ...F.niaaa, id: 'niaaa-pesado-semana', titulo: 'Consumo pesado: critério semanal', janela: 'semana', janelaTxt: 'Por semana', op: '>=', limite: { M: 15, F: 8 }, idadeMin: 18, populacao: 'Homens e mulheres', criterio: '15 ou mais doses (homem) ou 8 ou mais (mulher) por semana. A fonte liga este critério ao diário com "ou": basta um.', limitacoes: MEDIA + ' ' + ADULTO, doc: OK },
+  { ...F.cdc, id: 'cdc-binge', titulo: 'Binge drinking', janela: 'ocasiao', janelaTxt: 'Uma ocasião', op: '>=', limite: { M: 5, F: 4 }, idadeMin: 18, populacao: 'Homens e mulheres', criterio: '5 ou mais doses (homem) ou 4 ou mais (mulher) em uma ocasião.', limitacoes: 'A fonte não define a duração da ocasião. ' + ADULTO, doc: OK },
+  { ...F.cdc, id: 'cdc-pesado', titulo: 'Consumo pesado', janela: 'semana', janelaTxt: 'Durante uma semana', op: '>=', limite: { M: 15, F: 8 }, idadeMin: 18, populacao: 'Homens e mulheres', criterio: '15 ou mais doses (homem) ou 8 ou mais (mulher) durante uma semana.', limitacoes: MEDIA + ' ' + ADULTO, doc: OK },
+  { ...F.cdc, id: 'cdc-gestacao', titulo: 'Qualquer consumo na gestação', janela: 'qualquer', janelaTxt: 'Período em curso', op: '>', limite: 0, gestExige: ['gestante'], populacao: 'Gestantes', criterio: 'Qualquer consumo durante a gestação é consumo excessivo.', limitacoes: 'A avaliação usa o período em curso.', doc: OK },
+  { ...F.cdc, id: 'cdc-menor21', titulo: 'Qualquer consumo antes dos 21 anos', janela: 'qualquer', janelaTxt: 'Período em curso', op: '>', limite: 0, idadeMenorQue: 21, populacao: 'Menores de 21 anos', criterio: 'Qualquer consumo antes dos 21 anos é consumo excessivo.', limitacoes: 'O limite de 21 anos segue o contexto dos Estados Unidos.', doc: OK },
+  { ...F.cdc, id: 'cdc-moderado', titulo: 'Consumo moderado', janela: 'dia', janelaTxt: 'Em um dia', op: '>', limite: { M: 2, F: 1 }, populacao: 'Homens e mulheres', criterio: 'A página de 14/01/2025 cita até 2 doses (homem) ou até 1 dose (mulher) em um dia.', limitacoes: 'Mantida apenas para rastreabilidade. Sem cálculo.', doc: { ok: false, motivo: 'Vigência não confirmada. Outra página do CDC atribui a definição às diretrizes alimentares dos Estados Unidos de 2020-2025.' } },
+  { ...F.uk, id: 'uk-semana', titulo: 'Consumo semanal regular', janela: 'semanaRegular', janelaTxt: 'Semana, com consumo regular', op: '>', limite: 14, idadeMin: 18, gestExclui: ['gestante', 'planeja'], populacao: 'Adultos que bebem na maioria das semanas, de ambos os sexos', criterio: 'É mais seguro não beber regularmente mais de 14 unidades por semana. O critério é atingido acima de 14.', limitacoes: 'Quem bebe regularmente até 14 unidades deve distribuir o consumo em 3 ou mais dias. A ferramenta não avalia essa distribuição. A fonte não define a idade adulta: 18 anos é uma decisão local.', doc: OK },
+  { ...F.uk, id: 'uk-ocasiao', titulo: 'Ocasião única', janela: 'nenhuma', janelaTxt: 'Uma ocasião', populacao: 'Homens e mulheres', criterio: 'A fonte recomenda limitar o total por ocasião, mas não define um número de unidades.', limitacoes: 'A ferramenta não cria um limite para esta regra.', doc: OK },
+  { ...F.ca, id: 'ca-semana', titulo: 'Contínuo de risco semanal', janela: 'mediaSemanal', janelaTxt: 'Média semanal', idadeMin: 18, gestExclui: ['gestante', 'planeja', 'lactante'], populacao: 'Pessoas com idade legal para beber, de ambos os sexos', faixas: [{ min: 0, max: 2, nome: 'Faixa da fonte: até 2 doses (risco baixo, não ausente)' }, { min: 3, max: 6, nome: 'Faixa da fonte: de 3 a 6 doses (risco moderado)' }, { min: 7, max: Infinity, nome: 'Faixa da fonte: 7 doses ou mais (risco crescente)' }], foraDasFaixas: 'Valor entre duas faixas. A recomendação usa números inteiros e não define este intervalo.', criterio: 'Até 2 doses: baixo. De 3 a 6: moderado. 7 ou mais: crescente.', limitacoes: 'A recomendação não define valores entre 2 e 3, nem entre 6 e 7. A página 7 do relatório diz "acima de 6", o que diverge de "7 ou mais". Nesses intervalos, o resultado é indeterminado. A fonte exclui pessoas abaixo da idade legal, mas não informa essa idade: 18 anos é uma decisão local.', doc: OK },
+  { ...F.ca, id: 'ca-ocasiao', titulo: 'Consumo por ocasião', janela: 'ocasiao', janelaTxt: 'Uma ocasião', op: '>', limite: 2, idadeMin: 18, gestExclui: ['gestante', 'planeja', 'lactante'], populacao: 'Pessoas com idade legal para beber, de ambos os sexos', criterio: 'Mais de 2 doses por ocasião: maior risco de danos a si e a outras pessoas.', limitacoes: 'A fonte exclui pessoas abaixo da idade legal, mas não informa essa idade: 18 anos é uma decisão local.', doc: OK },
+  { ...F.au, id: 'au-semana', titulo: 'Diretriz 1: limite semanal', janela: 'semana', janelaTxt: 'Por semana', op: '>', limite: 10, idadeMin: 18, gestExclui: ['gestante', 'planeja', 'lactante'], exigeSaudavel: true, populacao: 'Homens e mulheres saudáveis a partir de 18 anos', criterio: 'Não mais de 10 doses por semana. O critério é atingido acima de 10. O limite diário também se aplica.', limitacoes: MEDIA + ' A fonte afirma que este nível não é seguro nem isento de risco. A ferramenta confere só hepatopatia, pancreatite e medicamentos. Isso não confirma que a pessoa é saudável.', doc: OK },
+  { ...F.au, id: 'au-dia', titulo: 'Diretriz 1: limite diário', janela: 'dia', janelaTxt: 'Qualquer dia', op: '>', limite: 4, idadeMin: 18, gestExclui: ['gestante', 'planeja', 'lactante'], exigeSaudavel: true, populacao: 'Homens e mulheres saudáveis a partir de 18 anos', criterio: 'Não mais de 4 doses em qualquer dia. O critério é atingido acima de 4. O limite semanal também se aplica.', limitacoes: 'A ferramenta avalia só os dias descritos como episódio. Ela confere só hepatopatia, pancreatite e medicamentos. Isso não confirma que a pessoa é saudável.', doc: OK },
+  { ...F.au, id: 'au-menor18', titulo: 'Diretriz 2: menores de 18 anos', janela: 'qualquer', janelaTxt: 'Período em curso', op: '>', limite: 0, idadeMenorQue: 18, populacao: 'Menores de 18 anos', criterio: 'Menores de 18 anos não devem beber.', limitacoes: 'A avaliação usa o período em curso.', doc: OK },
+  { ...F.au, id: 'au-gestacao', titulo: 'Diretriz 3: gestação e lactação', janela: 'qualquer', janelaTxt: 'Período em curso', op: '>', limite: 0, gestExige: ['gestante', 'planeja', 'lactante'], populacao: 'Pessoas gestantes, que planejam gestação ou que amamentam', criterio: 'Na gestação ou ao planejar gestação, não beber. Na amamentação, não beber é o mais seguro.', limitacoes: 'A avaliação usa o período em curso.', doc: OK }
+]);
+
+/* ---------- Instrumentos ---------- */
+const FREQ = [[0, 'Nunca'], [1, 'Menos do que uma vez ao mês'], [2, 'Mensalmente'], [3, 'Semanalmente'], [4, 'Todos ou quase todos os dias']];
+const EVENTO = [[0, 'Não'], [2, 'Sim, mas não nos últimos 12 meses'], [4, 'Sim, nos últimos 12 meses']];
+const AUDIT_ITENS = [
+  ['Com que frequência você toma bebidas alcoólicas?', [[0, 'Nunca'], [1, 'Mensalmente ou menos'], [2, 'De 2 a 4 vezes por mês'], [3, 'De 2 a 3 vezes por semana'], [4, '4 ou mais vezes por semana']]],
+  ['Quando você bebe, quantas doses você consome normalmente?', [[0, '1 ou 2'], [1, '3 ou 4'], [2, '5 ou 6'], [3, '7 a 9'], [4, '10 ou mais']]],
+  ['Com que frequência você toma 5 ou mais doses de uma vez?', [[0, 'Nunca'], [1, 'Menos de uma vez ao mês'], [2, 'Mensalmente'], [3, 'Semanalmente'], [4, 'Todos ou quase todos os dias']]],
+  ['Quantas vezes, ao longo dos últimos 12 meses, você achou que não conseguiria parar de beber uma vez tendo começado?', FREQ],
+  ['Quantas vezes, ao longo dos últimos 12 meses, você, por causa do álcool, não conseguiu fazer o que era esperado de você?', FREQ],
+  ['Quantas vezes, ao longo dos últimos 12 meses, você precisou beber pela manhã para se sentir bem ao longo do dia após ter bebido bastante no dia anterior?', FREQ],
+  ['Quantas vezes, ao longo dos últimos 12 meses, você se sentiu culpado ou com remorso depois de ter bebido?', FREQ],
+  ['Quantas vezes, ao longo dos últimos 12 meses, você foi incapaz de lembrar o que aconteceu devido à bebida?', FREQ],
+  ['Alguma vez na vida você já causou ferimentos ou prejuízos a você mesmo ou a outra pessoa após ter bebido?', EVENTO],
+  ['Alguma vez na vida algum parente, amigo, médico ou outro profissional da Saúde já se preocupou com o fato de você beber ou sugeriu que você parasse?', EVENTO]
+].map(([texto, op], i) => ({ id: 'a' + (i + 1), n: i + 1, texto, op }));
+/* Saltos oficiais (manual da OMS, quadro 4; Caderno 34). */
+const saltosAudit = r => r.a1 === 0 ? ['a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'] : r.a2 === 0 && r.a3 === 0 ? ['a4', 'a5', 'a6', 'a7', 'a8'] : [];
+const CAD34 = 'Ministério da Saúde, Cadernos de Atenção Básica nº 34: Saúde Mental, 2013, p. 95-97. Manual do AUDIT da OMS, 2ª ed., 2001 (WHO/MSD/MSB/01.6a)';
+const LIC_AUDIT = 'O Caderno 34 permite reprodução com citação da fonte, sem venda ou fim comercial. O manual da OMS também veda venda e uso comercial. O responsável pelo produto declarou uso não comercial. Uma mudança para uso comercial requer autorização.';
+const URL_CAD = 'https://bvsms.saude.gov.br/bvs/publicacoes/cadernos_atencao_basica_34_saude_mental.pdf';
+const ESCALA = (rot, max = 7) => Array.from({ length: max + 1 }, (_, v) => [v, rot[v] || 'Intensidade intermediária']);
+const ALUC = p => ESCALA({ 0: 'Ausente', 1: p + ' muito leve', 2: p + ' leve', 3: p + ' moderada', 4: 'Alucinações moderadamente graves', 5: 'Alucinações graves', 6: 'Alucinações extremamente graves', 7: 'Alucinações contínuas' });
+const CIWA_ITENS = [
+  ['Náusea e vômito. Pergunte: "Você está enjoado? Vomitou?" Observe.', ESCALA({ 0: 'Sem náusea e sem vômito', 1: 'Náusea leve, sem vômito', 4: 'Náusea intermitente, com ânsia de vômito', 7: 'Náusea constante, com ânsia de vômito frequente e vômitos' })],
+  ['Tremor. Braços estendidos e dedos afastados. Observe.', ESCALA({ 0: 'Sem tremor', 1: 'Não visível, mas percebido ponta a ponta dos dedos', 4: 'Moderado, com os braços estendidos', 7: 'Grave, mesmo sem os braços estendidos' })],
+  ['Sudorese paroxística. Observe.', ESCALA({ 0: 'Sem suor visível', 1: 'Suor quase imperceptível, palmas úmidas', 4: 'Gotas de suor evidentes na testa', 7: 'Suor profuso' })],
+  ['Ansiedade. Pergunte: "Você se sente nervoso?" Observe.', ESCALA({ 0: 'Sem ansiedade, à vontade', 1: 'Ansiedade leve', 4: 'Ansiedade moderada, ou atitude defensiva que sugere ansiedade', 7: 'Equivalente a pânico agudo, como em delirium grave ou reação esquizofrênica aguda' })],
+  ['Agitação. Observe.', ESCALA({ 0: 'Atividade normal', 1: 'Atividade um pouco acima do normal', 4: 'Inquietação moderada', 7: 'Anda de um lado para o outro na maior parte da entrevista, ou se debate constantemente' })],
+  ['Alterações táteis. Pergunte: "Sente coceira, formigamento, queimação, dormência ou insetos andando sobre ou sob a pele?" Observe.', ALUC('Coceira, formigamento, queimação ou dormência')],
+  ['Alterações auditivas. Pergunte: "Está mais atento aos sons? Eles são ásperos? Assustam você? Ouve algo que perturba você? Ouve coisas que sabe que não existem?" Observe.', ALUC('Aspereza do som ou capacidade de assustar')],
+  ['Alterações visuais. Pergunte: "A luz parece forte demais? A cor está diferente? A luz machuca seus olhos? Vê algo que perturba você? Vê coisas que sabe que não existem?" Observe.', ALUC('Sensibilidade')],
+  ['Cefaleia ou pressão na cabeça. Pergunte: "Sua cabeça está diferente? Parece haver uma faixa ao redor dela?" Não avalie tontura. Nos demais casos, avalie a intensidade.', ESCALA({ 0: 'Ausente', 1: 'Muito leve', 2: 'Leve', 3: 'Moderada', 4: 'Moderadamente grave', 5: 'Grave', 6: 'Muito grave', 7: 'Extremamente grave' })],
+  ['Orientação e turvação da consciência. Pergunte: "Que dia é hoje? Onde você está? Quem sou eu?"', ESCALA({ 0: 'Orientado e capaz de fazer somas em série', 1: 'Não consegue fazer somas em série, ou não tem certeza da data', 2: 'Desorientado na data por até 2 dias', 3: 'Desorientado na data por mais de 2 dias', 4: 'Desorientado no lugar ou na pessoa' }, 4)]
+].map(([texto, op], i) => ({ id: 'w' + (i + 1), n: i + 1, texto, op }));
+const numerados = (pre, qtd, nome, op, rotulos = []) => Array.from({ length: qtd }, (_, i) => ({ id: pre + (i + 1), n: i + 1, texto: `${nome} ${i + 1}${rotulos[i] ? ' (' + rotulos[i] + ')' : ''}`, op }));
+const SIMNAO = [[0, 'Não'], [1, 'Sim']];
+
+const INSTRUMENTOS = congelar([
+  { id: 'auditc', chave: 'audit', modo: 'rastreio', nome: 'AUDIT-C', titulo: 'AUDIT-C: três perguntas de consumo do AUDIT', finalidade: 'Rastreio breve do consumo de álcool.', itens: AUDIT_ITENS.slice(0, 3), saltos: r => r.a1 === 0 ? ['a2', 'a3'] : [], max: 12,
+    versao: 'cad34-2013/r2', fonte: CAD34 + '. Pontos de corte: Bradley et al., 2007 (PMID 17451397)', url: URL_CAD, licenca: LIC_AUDIT,
+    criterios: 'Bradley et al.: 4 ou mais (homem) e 3 ou mais (mulher), em amostra dos Estados Unidos.',
+    limitacoes: 'Usa as mesmas respostas das perguntas 1 a 3 do AUDIT. Se a pergunta 1 é "Nunca", as perguntas 2 e 3 são dispensadas, como no AUDIT. Não foi localizada validação brasileira destes cortes. A pergunta 3 usa 5 ou mais doses, e a versão da OMS usa 6 ou mais. Os cortes podem não ser transferíveis.',
+    doc: { ok: false, motivo: 'Não foi localizada validação brasileira dos pontos de corte.' } },
+  { id: 'audit', chave: 'audit', modo: 'rastreio', nome: 'AUDIT', titulo: 'AUDIT: Teste para Identificação de Problemas Relacionados ao Uso de Álcool', finalidade: 'Rastreio de problemas relacionados ao álcool. Não faz diagnóstico.', itens: AUDIT_ITENS, saltos: saltosAudit, max: 40,
+    versao: 'cad34-2013/r2', fonte: CAD34, url: URL_CAD, licenca: LIC_AUDIT,
+    faixas: [[0, 7, 'Faixa de 0 a 7'], [8, 15, 'Faixa de 8 a 15'], [16, 19, 'Faixa de 16 a 19'], [20, 40, 'Faixa de 20 a 40']],
+    criterios: 'Faixas das duas fontes: 0-7, 8-15, 16-19 e 20-40. O manual da OMS sugere 8 ou mais como indicador de uso de risco ou nocivo. Ele cita 7 para mulheres e para pessoas com mais de 65 anos, a fim de aumentar a sensibilidade. A ferramenta mostra só a faixa, sem conduta.',
+    limitacoes: 'VERSÃO ADOTADA: Ministério da Saúde (Caderno 34), por decisão do responsável pelo produto. A pergunta 3 usa 5 ou mais doses. A versão da OMS usa 6 ou mais e permite adaptação para 4 ou 5 doses, conforme a dose que soma 60 g. O Caderno define a dose por recipiente. Um PDF em português no site auditscreen.org numera as respostas 9 e 10 como 0, 1 e 2. Esta ferramenta usa 0, 2 e 4, como a OMS e o Caderno 34. Os saltos se aplicam a entrevista ou computador.',
+    doc: OK },
+  { id: 'cage', chave: 'cage', modo: 'rastreio', nome: 'CAGE', titulo: 'CAGE: Cut down, Annoyed, Guilty, Eye-opener', finalidade: 'Rastreio de problemas relacionados ao álcool. Não mede a massa consumida.', itens: numerados('c', 4, 'Item', SIMNAO, ['Cut down', 'Annoyed', 'Guilty', 'Eye-opener']), max: 4, semTexto: true,
+    versao: 'masur-1983/r1', fonte: 'Masur J, Monteiro MG. Braz J Med Biol Res. 1983;16(3):215-8 (PMID 6652293)', url: 'https://pubmed.ncbi.nlm.nih.gov/6652293/', licenca: 'O texto em português está no artigo de 1983. Ele não foi obtido nem autorizado, por isso não foi reproduzido.',
+    criterios: 'Masur e Monteiro, 1983: 2 ou mais respostas positivas (sensibilidade de 88% e especificidade de 83%), em homens internados em hospital psiquiátrico. Castells e Furlanetto, 2005: corte 0/1, em enfermarias clínicas.',
+    limitacoes: 'Os estudos usam cortes diferentes, conforme a população. A ferramenta não escolhe um corte.',
+    doc: { ok: false, motivo: 'O texto em português não está autorizado e o corte varia conforme a população.' } },
+  { id: 'dsm', chave: 'dsm', modo: 'rastreio', nome: 'DSM-5-TR', titulo: 'DSM-5-TR: Manual Diagnóstico e Estatístico de Transtornos Mentais, 5ª edição, texto revisado', finalidade: 'Registro dos 11 critérios avaliados pelo médico. Não faz diagnóstico.', itens: numerados('d', 11, 'Critério', [[0, 'Avaliado: ausente'], [1, 'Avaliado: presente']]), max: 11, semTexto: true, contagem: true,
+    versao: 'niaaa-dsm5/r1', fonte: 'Número de critérios: NIAAA, Understanding Alcohol Use Disorder (DSM-5, não DSM-5-TR). Direitos autorais: American Psychiatric Association (APA), psychiatry.org/copyright', url: 'https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/understanding-alcohol-use-disorder', licenca: 'A APA exige autorização por escrito para reproduzir seu conteúdo. O texto dos critérios não foi incluído.',
+    criterios: 'O NIAAA cita, para o DSM-5: 2 a 3 critérios, leve; 4 a 5, moderado; 6 ou mais, grave.',
+    limitacoes: 'O texto do DSM-5-TR não foi consultado. A contagem não basta para o diagnóstico. O médico deve avaliar a janela temporal e o contexto clínico.',
+    doc: { ok: false, motivo: 'Faltam consulta ao DSM-5-TR e autorização da APA.' } },
+  { id: 'pawss', chave: 'pawss', modo: 'abstinencia', nome: 'PAWSS', titulo: 'PAWSS: Prediction of Alcohol Withdrawal Severity Scale', finalidade: 'Estima o RISCO FUTURO de abstinência complicada. Não mede sintomas atuais.', itens: numerados('p', 10, 'Item', SIMNAO), max: 10, semTexto: true,
+    versao: 'maldonado-2015/r1', fonte: 'Maldonado JR et al. Alcohol Alcohol. 2015;50(5):509-18 (PMID 25999438). Versão húngara: PMC12438311', url: 'https://pubmed.ncbi.nlm.nih.gov/25999438/', licenca: 'O artigo original tem direitos reservados. Não foi localizada versão validada em português. O texto dos itens não foi incluído.',
+    criterios: 'Original: 4 ou mais, alto risco, em pacientes clínicos internados. Versão húngara: melhor corte de 6 ou mais, em pacientes com dependência.',
+    limitacoes: 'O corte varia conforme a população. Antes de pontuar, confira os critérios de aplicação na escala original. Eles não foram verificados nesta versão.',
+    doc: { ok: false, motivo: 'Não foi localizada versão validada em português nem autorização para usar os itens.' } },
+  { id: 'ciwa', chave: 'ciwa', modo: 'abstinencia', nome: 'CIWA-Ar', titulo: 'CIWA-Ar: Clinical Institute Withdrawal Assessment for Alcohol, revisada', finalidade: 'Avalia a GRAVIDADE ATUAL dos sintomas de abstinência. Não estima risco futuro.', itens: CIWA_ITENS, max: 67, exigeComunicacao: true,
+    versao: 'sullivan-1989-trad1/r2', notaTexto: 'Tradução não validada', fonte: 'Sullivan JT et al. Br J Addict. 1989;84:1353-7. Formulário consultado: University of Maryland (UMEM)', url: 'https://umem.org/files/uploads/1104212257_CIWA-Ar.pdf', licenca: 'O formulário informa: "The CIWA-Ar is not copyrighted and may be reproduced freely".',
+    criterios: 'As fontes usam faixas diferentes. UMEM: cita menos de 10. ASAM (2001): menos de 8 a 10, de 8 a 15, e 15 ou mais, com sobreposição. HC-UFMG (2023): até 9, de 10 a 19, e acima de 20, sem definir o valor 20. A ferramenta não escolhe uma faixa.',
+    limitacoes: 'TRADUÇÃO NÃO VALIDADA. O responsável pelo produto aceitou usá-la. Isso não a valida. Não foi localizada validação em português do Brasil. Não use a escala de forma isolada se o paciente não responde de forma confiável.',
+    doc: { ok: false, motivo: 'A tradução não foi validada e as fontes usam faixas diferentes.' } }
+]);
+
+const NIAAA_EVITAR = { nome: 'NIAAA, Understanding Alcohol Drinking Patterns, janeiro de 2026', url: F.niaaa.url };
+const UFMG = { nome: 'HC-UFMG/Ebserh, Protocolo Assistencial 355, agosto de 2023', url: 'https://www.gov.br/hubrasil/pt-br/hospitais-universitarios/regiao-sudeste/hc-ufmg/saude/protocolos-assistenciais-hc-ufmg-ebserh/PR_355_Sindrome_abstinencia_alcoolica_V01.pdf' };
+
+/* MOTOR: funções puras. Sem acesso à tela, sem efeitos colaterais. */
+const Motor = (() => {
+  const DENSIDADE = 0.789;              // g/mL (PRD, seção 2)
+  const DIAS_ANO = 365.2425;
+  const DIAS_MES = DIAS_ANO / 12;
+  // Tolerância das comparações, em gramas. Só absorve o erro de ponto flutuante
+  // (ex.: 5 x 14 g). 59,99 g continua abaixo de 60 g. Nunca usa valor arredondado.
+  const TOL = 1e-9;
+  const BASES = {
+    dia: { dias: 1, nome: 'por dia' }, semana: { dias: 7, nome: 'por semana' },
+    quinzena: { dias: 14, nome: 'por quinzena (14 dias)' }, mes: { dias: DIAS_MES, nome: 'por mês' },
+    ano: { dias: DIAS_ANO, nome: 'por ano' }, intervalo: { dias: null, nome: 'a cada N dias' }
+  };
+  const UN_DUR = { dias: 1, meses: DIAS_MES, anos: DIAS_ANO };
+
+  /* Texto -> {estado: vazio|valido|invalido, valor, erro}. Vazio nunca vira zero. */
+  function lerNumero(txt, { max = Infinity, positivo = false, inteiro = false } = {}) {
+    const t = String(txt ?? '').trim();
+    const inv = erro => ({ estado: 'invalido', valor: null, erro });
+    if (t === '') return { estado: 'vazio', valor: null };
+    if (/^[-−]/.test(t)) return inv('Não use número negativo.');
+    if (!/^\d+([.,]\d+)?$/.test(t)) return inv('Digite um número, com no máximo um separador decimal. Exemplo: 4,5.');
+    // "1.000" pode ser mil ou um. Não interpretar.
+    if (/^[1-9]\d{0,2}\.\d{3}$/.test(t)) return inv('Valor ambíguo. Digite sem separador de milhar (1000) ou use vírgula decimal (1,0).');
+    const v = Number(t.replace(',', '.'));
+    if (!Number.isFinite(v)) return inv('O valor não é finito.');
+    if (positivo && v === 0) return inv('O valor deve ser maior que zero.');
+    if (inteiro && !Number.isInteger(v)) return inv('Digite um número inteiro.');
+    if (v > max) return inv('O valor máximo é ' + String(max).replace('.', ',') + '.');
+    return { estado: 'valido', valor: v };
+  }
+
+  /* ---------- Massa e frequência ---------- */
+  const massaVolume = (mL, abv, qtd) => mL * abv / 100 * DENSIDADE * qtd;
+
+  function massaBebida(b, refs) {
+    const campos = {
+      valor: lerNumero(b.valor),
+      qtd: lerNumero(b.qtd)
+    };
+    const porVolume = b.unidade === 'mL' || b.unidade === 'L';
+    if (porVolume) campos.abv = lerNumero(b.abv, { max: 100 });
+    let ref = null;
+    if (b.unidade === 'dose') {
+      ref = refs.find(r => r.id === b.doseRef && r.g) || null;
+      campos.doseRef = ref ? { estado: 'valido', valor: ref.g } : { estado: 'vazio', valor: null };
+    }
+    const estado = estadoCampos(campos);
+    if (estado !== 'valido') return { estado, campos, unidadeG: null, massa: null, ref };
+    const v = campos.valor.valor;
+    const mL = b.unidade === 'L' ? v * 1000 : v;
+    const unidadeG = porVolume ? massaVolume(mL, campos.abv.valor, 1) : b.unidade === 'g' ? v : v * ref.g;
+    const massa = unidadeG * campos.qtd.valor;
+    if (!Number.isFinite(massa)) return { estado: 'invalido', campos, unidadeG: null, massa: null, ref };
+    return { estado: 'valido', campos, unidadeG, massa, ref, mL: porVolume ? mL : null };
+  }
+
+  function estadoCampos(campos) {
+    const l = Object.values(campos);
+    if (l.some(c => c.estado === 'invalido')) return 'invalido';
+    if (l.every(c => c.estado === 'valido')) return 'valido';
+    return l.every(c => c.estado === 'vazio') ? 'vazio' : 'parcial';
+  }
+
+  function calcRegistro(r, refs) {
+    const m = massaBebida(r, refs);
+    const campos = { ...m.campos, n: lerNumero(r.n) };
+    if (r.base === 'intervalo') campos.intervalo = lerNumero(r.intervalo, { positivo: true });
+    const estado = estadoCampos(campos);
+    const dias = r.base === 'intervalo' ? campos.intervalo.valor : BASES[r.base].dias;
+    const taxaDia = estado === 'valido' && m.massa !== null ? m.massa * campos.n.valor / dias : null;
+    const final = estado === 'valido' && !Number.isFinite(taxaDia) ? 'invalido' : estado;
+    return { id: r.id, estado: final, campos, unidadeG: m.unidadeG, massa: m.massa, mL: m.mL ?? null, ref: m.ref, dias, taxaDia: final === 'valido' ? taxaDia : null, avisos: improvavel(r, campos, m.massa, dias) };
+  }
+
+  /* Valores incomuns: só aviso, sem bloqueio. */
+  function improvavel(r, c, massa, dias) {
+    const a = [], v = c.valor && c.valor.valor;
+    if (v !== null && ((r.unidade === 'mL' && v > 3000) || (r.unidade === 'L' && v > 3))) a.push('Volume por unidade acima de 3 L.');
+    if (r.unidade === 'mL' && v !== null && v > 0 && v < 5) a.push('Volume menor que 5 mL. Confira a unidade (mL ou L).');
+    if (c.abv && c.abv.valor !== null && c.abv.valor > 70) a.push('Teor acima de 70%.');
+    if (c.qtd && c.qtd.valor !== null && c.qtd.valor > 30) a.push('Quantidade acima de 30 por ocorrência.');
+    if (massa !== null && massa > 500) a.push('Mais de 500 g de etanol por ocorrência.');
+    if (c.n && c.n.valor !== null && dias && c.n.valor / dias > 10) a.push('Mais de 10 ocorrências por dia.');
+    return a;
+  }
+
+  /* Soma só registros válidos do mesmo período. Com pendência, o resultado é subtotal. */
+  function agregar(p, refs) {
+    if (p.tipo === 'abstinencia')
+      return { estado: 'valido', abstinencia: true, taxaDia: 0, itens: [], pendentes: 0, ignorados: p.registros.length, semanaRegular: true };
+    const itens = p.registros.map(r => ({ r, c: calcRegistro(r, refs) }));
+    const ok = itens.filter(i => i.c.estado === 'valido');
+    const pend = itens.length - ok.length;
+    const taxaDia = ok.length ? ok.reduce((s, i) => s + i.c.taxaDia, 0) : null;
+    const estado = !itens.length ? 'vazio' : !ok.length ? 'indeterminado' : pend ? 'parcial' : 'valido';
+    const semanaRegular = ok.length > 0 && ok.every(i => i.r.base === 'dia' || i.r.base === 'semana' ||
+      i.c.taxaDia === 0 || (i.r.base === 'intervalo' && (i.c.dias === 1 || i.c.dias === 7)));
+    return { estado, taxaDia, itens, pendentes: pend, ignorados: 0, semanaRegular };
+  }
+
+  /* Dias e episódios distintos são informados. A contagem de ocorrências não os substitui. */
+  function mediaPorContagem(ag, txt, base, { limitaDias }) {
+    const n = lerNumero(txt), dias = BASES[base].dias;
+    if (n.estado === 'invalido') return { estado: 'invalido', valor: null, motivo: n.erro };
+    if (n.estado === 'vazio') return { estado: 'indeterminado', valor: null, motivo: limitaDias ? 'Falta o número de dias distintos com consumo.' : 'Falta o número de episódios distintos.' };
+    if (limitaDias && n.valor > dias + TOL) return { estado: 'invalido', valor: null, motivo: 'Há mais dias com consumo do que dias no intervalo.' };
+    if (ag.taxaDia === null) return { estado: 'indeterminado', valor: null, motivo: 'Faltam registros válidos no período.' };
+    if (n.valor === 0) return { estado: ag.taxaDia > 0 ? 'invalido' : 'nao_aplicavel', valor: null, motivo: ag.taxaDia > 0 ? 'A contagem é zero, mas há consumo registrado.' : 'Não há consumo no período.' };
+    return { estado: ag.estado, valor: ag.taxaDia * dias / n.valor, n: n.valor, dias };
+  }
+
+  function indicadores(p, refs) {
+    const ag = agregar(p, refs), t = ag.taxaDia, x = f => t === null ? null : t * f;
+    return {
+      ag, dia: t, semana: x(7), mes: x(DIAS_MES), ano: x(DIAS_ANO),
+      porDiaConsumo: mediaPorContagem(ag, p.diasDistintos, p.baseDistintos, { limitaDias: true }),
+      porEpisodio: mediaPorContagem(ag, p.epsDistintos, p.baseDistintos, { limitaDias: false })
+    };
+  }
+
+  /* ---------- Datas civis ---------- */
+  const DIA_MS = 86400000;
+  /* Aceita DD/MM/AAAA, MM/AAAA ou AAAA. A forma digitada define a precisão.
+     ini = primeiro dia possível; fimExc = dia seguinte ao último dia possível. */
+  function lerData(txt) {
+    const t = String(txt ?? '').trim();
+    if (!t) return { estado: 'vazio' };
+    const m = /^(?:(?:(\d{1,2})\/)?(\d{1,2})\/)?(\d{4})$/.exec(t);
+    const inv = { estado: 'invalido', erro: 'Data inválida. Use DD/MM/AAAA, MM/AAAA ou AAAA.' };
+    if (!m) return inv;
+    const a = +m[3], me = m[2] ? +m[2] : null, d = m[1] ? +m[1] : null;
+    if (a < 1900 || (me !== null && (me < 1 || me > 12))) return inv;
+    const ini = Date.UTC(a, (me ?? 1) - 1, d ?? 1);
+    if (d !== null && (d < 1 || new Date(ini).getUTCDate() !== d)) return inv;
+    const fimExc = d !== null ? ini + DIA_MS : me !== null ? Date.UTC(a, me, 1) : Date.UTC(a + 1, 0, 1);
+    return { estado: 'valido', ini, fimExc, precisao: d !== null ? 'dia' : me !== null ? 'mês' : 'ano' };
+  }
+  const fmtData = ms => { const d = new Date(ms); return [d.getUTCDate(), d.getUTCMonth() + 1].map(x => String(x).padStart(2, '0')).join('/') + '/' + d.getUTCFullYear(); };
+
+  /* Intervalo do período: início inclusivo, fim exclusivo. */
+  function tempoPeriodo(p, ref) {
+    const inv = erro => ({ estado: 'invalido', dias: null, erro });
+    if (p.tempo === 'duracao') {
+      const n = lerNumero(p.duracao, { positivo: true });
+      if (n.estado !== 'valido') return { estado: n.estado, dias: null, erro: n.erro };
+      return { estado: 'valido', dias: n.valor * UN_DUR[p.unDuracao], precisao: 'duração estimada', datado: false };
+    }
+    if (p.tempo !== 'datas') return { estado: 'vazio', dias: null };
+    const i = lerData(p.inicio);
+    const r = lerData(ref.data);
+    if (i.estado === 'invalido') return inv('Início: ' + i.erro);
+    if (r.estado !== 'valido' || r.precisao !== 'dia') return inv('Corrija a data de referência (DD/MM/AAAA).');
+    const f = p.emCurso ? { estado: 'valido', ini: r.ini, precisao: 'dia' } : lerData(p.fim);
+    if (f.estado === 'invalido') return inv('Fim: ' + f.erro);
+    if (i.estado === 'vazio' || f.estado === 'vazio') return { estado: i.estado === f.estado ? 'vazio' : 'parcial', dias: null };
+    if (i.ini > r.ini || f.ini > r.ini) return inv('A data está após a data de referência.');
+    if (f.ini <= i.ini) return inv('O fim deve ser posterior ao início.');
+    const ordem = ['dia', 'mês', 'ano'];
+    const precisao = ordem[Math.max(ordem.indexOf(i.precisao), ordem.indexOf(f.precisao))];
+    return { estado: 'valido', ini: i.ini, fim: f.ini, dias: Math.round((f.ini - i.ini) / DIA_MS), precisao, datado: true };
+  }
+
+  /* Exposição cumulativa. Conflito sai da soma; lacuna fica desconhecida. */
+  function historico(periodos, ref, refs, semSobreposicao) {
+    const itens = periodos.map(p => ({ p, t: tempoPeriodo(p, ref), ag: agregar(p, refs) }));
+    const datados = itens.filter(i => i.t.estado === 'valido' && i.t.datado).sort((a, b) => a.t.ini - b.t.ini);
+    const conflitos = [], lacunas = [], emConflito = new Set();
+    for (let i = 0; i < datados.length; i++) for (let j = i + 1; j < datados.length; j++)
+      if (datados[j].t.ini < datados[i].t.fim) {
+        conflitos.push({ a: datados[i].p, b: datados[j].p, ajustavel: datados[j].t.ini > datados[i].t.ini });
+        emConflito.add(datados[i].p.id).add(datados[j].p.id);
+      }
+    let fim = null;
+    for (const d of datados) {
+      if (fim !== null && d.t.ini > fim) lacunas.push({ ini: fim, fim: d.t.ini, dias: Math.round((d.t.ini - fim) / DIA_MS) });
+      fim = fim === null ? d.t.fim : Math.max(fim, d.t.fim);
+    }
+    const semDatas = itens.filter(i => i.t.estado === 'valido' && !i.t.datado);
+    const multiEmCurso = periodos.filter(p => p.emCurso).length > 1;
+    const naoVerificavel = semDatas.length > 0 && periodos.length > 1 && !semSobreposicao;
+    for (const i of itens) {
+      const temTaxa = i.ag.taxaDia !== null;
+      i.conflito = emConflito.has(i.p.id);
+      i.incluido = i.t.estado === 'valido' && temTaxa && !i.conflito && !naoVerificavel && !multiEmCurso;
+      i.kg = i.incluido ? i.ag.taxaDia * i.t.dias / 1000 : null;
+    }
+    const inc = itens.filter(i => i.incluido);
+    const completo = inc.length === itens.length && inc.every(i => i.ag.estado === 'valido') && !lacunas.length;
+    return {
+      itens, datados, conflitos, lacunas, naoVerificavel, multiEmCurso,
+      kg: inc.length ? inc.reduce((s, i) => s + i.kg, 0) : null,
+      dias: inc.reduce((s, i) => s + i.t.dias, 0),
+      estado: !inc.length ? 'indeterminado' : completo ? 'valido' : 'parcial'
+    };
+  }
+
+  /* ---------- Episódios ---------- */
+  function calcEpisodio(e, refs) {
+    const itens = e.componentes.map(b => ({ b, m: massaBebida(b, refs) }));
+    const ok = itens.filter(i => i.m.estado === 'valido');
+    const horas = lerNumero(e.horas, { positivo: true });
+    const doses = lerNumero(e.dosesRelatadas);
+    return {
+      id: e.id, itens, horas, doses, pendentes: itens.length - ok.length,
+      massa: ok.length ? ok.reduce((s, i) => s + i.m.massa, 0) : null,
+      estado: !itens.length ? 'vazio' : !ok.length ? 'indeterminado' : ok.length < itens.length ? 'parcial' : 'valido'
+    };
+  }
+
+  /* ---------- Última ingestão ---------- */
+  function lerHora(txt) {
+    const t = String(txt ?? '').trim();
+    if (!t) return { estado: 'vazio' };
+    const m = /^(\d{1,2}):(\d{2})$/.exec(t);
+    if (!m || +m[1] > 23 || +m[2] > 59) return { estado: 'invalido', erro: 'Hora inválida. Use HH:MM.' };
+    return { estado: 'valido', min: +m[1] * 60 + +m[2] };
+  }
+  /* Retorna faixa em horas. Sem hora exata, o resultado é uma faixa, não um ponto. */
+  function desdeUltima(ab, ref) {
+    const d = lerData(ab.data), h = lerHora(ab.hora), rd = lerData(ref.data), rh = lerHora(ref.hora);
+    const inv = erro => ({ estado: 'invalido', erro });
+    if (rd.estado !== 'valido' || rd.precisao !== 'dia' || rh.estado !== 'valido') return inv('Corrija a data e a hora de referência.');
+    if (d.estado === 'invalido') return inv(d.erro);
+    if (h.estado === 'invalido') return inv(h.erro);
+    if (d.estado === 'vazio') return h.estado === 'vazio' ? { estado: 'vazio' } : { estado: 'parcial', erro: 'Falta a data da última ingestão.' };
+    if (h.estado === 'valido' && d.precisao !== 'dia') return inv('Para informar a hora, use a data completa (DD/MM/AAAA).');
+    // Relógio local: considera mudança de horário entre as duas datas.
+    const local = (ms, min) => { const x = new Date(ms); return new Date(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate(), 0, min).getTime(); };
+    const agora = local(rd.ini, rh.min);
+    const cedo = h.estado === 'valido' ? local(d.ini, h.min) : local(d.ini, 0);
+    const tarde = h.estado === 'valido' ? cedo : local(d.fimExc, 0);
+    if (cedo > agora) return inv('A última ingestão está no futuro em relação à data de referência.');
+    return { estado: 'valido', min: Math.max(0, agora - tarde) / 3600000, max: (agora - cedo) / 3600000, precisao: h.estado === 'valido' ? 'data e hora' : d.precisao };
+  }
+
+  /* ---------- Regras clínicas ---------- */
+  const compara = (v, op, lim) => op === '>=' ? v >= lim - TOL : v > lim + TOL;
+
+  /* ctx = {paciente, periodo, ag, episodios:[{e, c}]}. Retorna lista: um resultado por medida. */
+  function avaliarRegra(regra, ctx) {
+    const R = (estado, motivo, extra = {}) => ({ estado, motivo, ...extra });
+    if (!regra.doc.ok) return [R('bloqueada', regra.doc.motivo)];
+    if (regra.janela === 'nenhuma') return [R('sem_criterio', 'A fonte não define limite numérico.')];
+    const pac = ctx.paciente, idade = lerNumero(pac.idade, { max: 130 }), faltas = [];
+
+    // População
+    if (regra.idadeMin !== undefined) {
+      if (idade.valor === null) faltas.push('idade');
+      else if (idade.valor < regra.idadeMin) return [R('nao_aplicavel', `A regra se aplica a partir de ${regra.idadeMin} anos.`)];
+    }
+    if (regra.idadeMenorQue !== undefined) {
+      if (idade.valor === null) faltas.push('idade');
+      else if (idade.valor >= regra.idadeMenorQue) return [R('nao_aplicavel', `A regra se aplica a menores de ${regra.idadeMenorQue} anos.`)];
+    }
+    const faltaGest = pac.gest === '' && pac.sexo !== 'M';
+    if (regra.gestExclui) {
+      if (regra.gestExclui.includes(pac.gest)) return [R('nao_aplicavel', 'A regra não se aplica à situação de gestação ou lactação informada.')];
+      if (faltaGest) faltas.push('gestação e lactação');
+    }
+    if (regra.gestExige) {
+      if (faltaGest) faltas.push('gestação e lactação');
+      else if (!regra.gestExige.includes(pac.gest)) return [R('nao_aplicavel', 'A regra se aplica só à situação de gestação ou lactação indicada.')];
+    }
+    if (regra.exigeSaudavel) {
+      const nomes = { hepato: 'hepatopatia', pancreat: 'pancreatite', med: 'medicamentos com interação' };
+      for (const k of Object.keys(nomes)) {
+        if (pac[k] === 'sim') return [R('nao_aplicavel', 'A regra se aplica a adultos saudáveis. Há registro de ' + nomes[k] + '.')];
+        if (pac[k] === '') faltas.push(nomes[k]);
+      }
+    }
+    const porSexo = regra.limite && typeof regra.limite === 'object';
+    if (porSexo && !pac.sexo) faltas.push('sexo biológico');
+    if (faltas.length) return [R('indeterminado', 'Falta informar: ' + [...new Set(faltas)].join(', ') + '.')];
+    const limite = porSexo ? regra.limite[pac.sexo] : regra.limite;
+
+    const julga = (g, parcial, soSeAtinge, motivoSe) => {
+      const valor = regra.emGramas ? g : g / regra.doseG;
+      const lim = regra.emGramas ? limite : limite * regra.doseG;
+      const atinge = compara(g, regra.op, lim);
+      if (!atinge && parcial) return R('indeterminado', 'O subtotal conhecido não atinge o critério, mas faltam dados.', { valor, limite });
+      if (!atinge && soSeAtinge) return R('indeterminado', motivoSe, { valor, limite });
+      return R(atinge ? 'atingido' : 'nao_atingido', atinge && parcial ? 'O subtotal conhecido já atinge o critério.' : '', { valor, limite });
+    };
+
+    // Regras sobre o período
+    if (['semana', 'mediaSemanal', 'semanaRegular', 'qualquer'].includes(regra.janela)) {
+      if (!ctx.periodo.emCurso) return [R('nao_aplicavel', 'O período selecionado não está em curso. Os dados clínicos atuais não se aplicam a ele.')];
+      const t = ctx.ag.taxaDia, parcial = ctx.ag.estado === 'parcial';
+      if (t === null) return [R('indeterminado', 'Não há registro válido no período.')];
+      if (regra.janela === 'qualquer') {
+        if (t > 0) return [R('atingido', 'Há consumo registrado.')];
+        return [parcial ? R('indeterminado', 'Faltam dados de consumo.') : R('nao_atingido', 'O consumo registrado é zero.')];
+      }
+      if (regra.janela === 'semanaRegular') {
+        if (ctx.periodo.regular === '') return [R('indeterminado', 'Falta informar se há consumo na maioria das semanas.')];
+        if (ctx.periodo.regular === 'nao') return [R('nao_aplicavel', 'A regra se aplica a consumo na maioria das semanas.')];
+      }
+      if (regra.faixas) {
+        const d = t * 7 / regra.doseG, tol = TOL / regra.doseG;
+        const f = regra.faixas.find(x => d >= x.min - tol && d <= x.max + tol);
+        const ultima = f && f.max === Infinity;
+        if (parcial && !ultima) return [R('indeterminado', 'Há apenas um subtotal. A faixa pode mudar.', { valor: d })];
+        return [f ? R('faixa', f.nome, { valor: d }) : R('indeterminado', regra.foraDasFaixas, { valor: d })];
+      }
+      return [julga(t * 7, parcial, regra.janela === 'semana' && !ctx.ag.semanaRegular,
+        'A média não atinge o critério. A frequência informada não permite saber o consumo de cada semana.')];
+    }
+
+    // Regras sobre episódios
+    if (!ctx.episodios.length) return [R('indeterminado', 'Não há episódio registrado.')];
+    return ctx.episodios.map(({ e, c }, i) => {
+      const r = (() => {
+        if (e.quando === '') return R('indeterminado', 'Falta informar quando o episódio ocorreu.');
+        if (e.quando === 'antigo') return R('nao_aplicavel', 'Episódio anterior ao período atual.');
+        if (regra.ultimos30 && e.quando !== '30d') return R('nao_aplicavel', 'O episódio ocorreu fora dos últimos 30 dias.');
+        if (regra.contagemRelatada) {
+          if (c.doses.valor === null) return R('indeterminado', 'A fonte não define a dose em gramas. Informe as doses relatadas, segundo a definição da fonte.');
+          return R(compara(c.doses.valor, regra.op, limite) ? 'atingido' : 'nao_atingido', '', { valor: c.doses.valor, limite });
+        }
+        if (c.massa === null) return R('indeterminado', 'Não há bebida válida no episódio.');
+        const parcial = c.estado === 'parcial';
+        if (regra.janela === 'horas') {
+          if (c.horas.valor === null) return R('indeterminado', 'Falta a duração do episódio.');
+          if (c.horas.valor > regra.horas + TOL) return R('indeterminado', `O episódio durou mais de ${regra.horas} horas. Não há dados sobre a janela de ${regra.horas} horas.`);
+        }
+        if (regra.janela === 'dia') {
+          if (e.dia === '') return R('indeterminado', 'Falta informar a relação do episódio com o dia civil.');
+          if (e.dia === 'varios') return R('indeterminado', 'O episódio ocupou mais de um dia civil.');
+          return julga(c.massa, parcial, e.dia === 'parte', 'O episódio não atinge o critério, mas é só parte do consumo do dia.');
+        }
+        return julga(c.massa, parcial, false);
+      })();
+      return { ...r, rotulo: nomeEpisodio(e, i) };
+    });
+  }
+  const nomeEpisodio = (e, i) => `Episódio ${i + 1} (${e.tipo === 'maximo' ? 'máximo' : 'habitual'})`;
+
+  /* ---------- Instrumentos ---------- */
+  /* Resposta ausente nunca vale zero. Só o salto oficial dispensa um item. */
+  function pontuar(inst, resp) {
+    const saltados = new Set(inst.saltos ? inst.saltos(resp) : []);
+    const ativos = inst.itens.filter(i => !saltados.has(i.id));
+    const dados = ativos.filter(i => resp[i.id] !== undefined && resp[i.id] !== null);
+    const soma = dados.reduce((s, i) => s + resp[i.id], 0);
+    const completo = dados.length === ativos.length;
+    return {
+      soma: dados.length ? soma : null, respondidos: dados.length, total: ativos.length, saltados: [...saltados],
+      omissos: ativos.filter(i => !dados.includes(i)).map(i => i.n),
+      estado: !dados.length ? 'vazio' : completo ? 'valido' : 'parcial'
+    };
+  }
+
+  /* ---------- Apresentação numérica ---------- */
+  function fmt(v, casas = 1) {
+    if (v === null || v === undefined || !Number.isFinite(v)) return 'desconhecido';
+    const nf = x => x.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    const passo = 10 ** -casas;
+    if (v > 0 && v < passo / 2) return '< ' + nf(passo);   // valor positivo nunca aparece como zero
+    return nf(v);
+  }
+  const fmtLongo = v => v === null || v === undefined ? 'desconhecido' : v.toLocaleString('pt-BR', { maximumFractionDigits: 8 });
+
+  return { DENSIDADE, DIAS_ANO, DIAS_MES, TOL, BASES, UN_DUR, lerNumero, massaVolume, massaBebida, calcRegistro, agregar, indicadores, lerData, lerHora, fmtData, tempoPeriodo, historico, calcEpisodio, desdeUltima, compara, avaliarRegra, nomeEpisodio, pontuar, fmt, fmtLongo };
+})();
+
+/* RELATÓRIO: resultados derivados, alertas, memória de cálculo e texto. Funções puras. */
+const Relatorio = (() => {
+  const M = Motor;
+  const ROT = {
+    sexo: { M: 'masculino', F: 'feminino' },
+    gest: { nao: 'não gestante, sem lactação e sem plano de gestação', gestante: 'gestante', planeja: 'planeja gestação', lactante: 'lactante' },
+    sn: { sim: 'sim', nao: 'não' }
+  };
+  const ESTADO_REGRA = {
+    atingido: 'Critério atingido', nao_atingido: 'Critério não atingido (não indica ausência de risco)', faixa: 'Faixa da fonte',
+    nao_aplicavel: 'Não aplicável', indeterminado: 'Indeterminado', sem_criterio: 'Sem critério numérico',
+    bloqueada: 'Indisponível: falta fonte confirmada'
+  };
+  const ROT_CLIN = [['hepato', 'Hepatopatia'], ['pancreat', 'Pancreatite'], ['med', 'Medicamentos com interação'], ['dep', 'Histórico de dependência de álcool']];
+
+  /* Deriva tudo do estado central. */
+  function derivar(e) {
+    const periodo = e.periodos.find(p => p.id === e.periodoSel) || e.periodos[0];
+    const ind = M.indicadores(periodo, DOSES);
+    const hist = M.historico(e.periodos, e.ref, DOSES, e.semSobreposicao);
+    const episodios = e.episodios.map(ep => ({ e: ep, c: M.calcEpisodio(ep, DOSES) }));
+    const ctx = { paciente: e.paciente, periodo, ag: ind.ag, episodios };
+    const regras = REGRAS.map(regra => ({ regra, res: M.avaliarRegra(regra, ctx) }));
+    const instrumentos = {};
+    for (const i of INSTRUMENTOS) instrumentos[i.id] = avaliarInstrumento(i, e);
+    const ultima = M.desdeUltima(e.abst, e.ref);
+    const d = { periodo, ind, hist, episodios, regras, instrumentos, ultima };
+    d.alertas = alertas(e, d);
+    return d;
+  }
+
+  function avaliarInstrumento(inst, e) {
+    const pt = M.pontuar(inst, e.respostas[inst.chave]);
+    const bloqueioCom = inst.exigeComunicacao && e.comunicacao !== 'sim';
+    let interpretacao = null;
+    if (pt.estado === 'valido' && !bloqueioCom && inst.faixas && inst.doc.ok) {
+      const f = inst.faixas.find(x => pt.soma >= x[0] && pt.soma <= x[1]);
+      if (f) interpretacao = f[2];
+    }
+    return { inst, pt, bloqueioCom, interpretacao };
+  }
+
+  function alertas(e, d) {
+    const L = [], add = (nivel, categoria, titulo, porque, fonte) => L.push({ nivel, categoria, titulo, porque, fonte });
+    const regra = id => { const r = REGRAS.find(x => x.id === id); return { nome: r.inst + ', ' + r.pub, url: r.url }; };
+    if (e.abst.convulsao === 'sim') add('critico', 'Abstinência', 'Há histórico de convulsão na abstinência.', 'A fonte classifica a convulsão como manifestação de maior gravidade. Avalie o risco atual, mesmo que a pontuação seja baixa ou incompleta.', UFMG);
+    if (e.abst.delirium === 'sim') add('critico', 'Abstinência', 'Há histórico de delirium tremens.', 'A fonte classifica o delirium tremens como manifestação de maior gravidade. Avalie o risco atual, mesmo que a pontuação seja baixa ou incompleta.', UFMG);
+    if (e.comunicacao === 'nao') add('critico', 'Abstinência', 'O paciente não responde de forma confiável.', 'A CIWA-Ar depende das respostas do paciente. Não use a escala de forma isolada. O total não é exibido.', { nome: 'PRD, seção 4, e formulário da CIWA-Ar (UMEM)', url: INSTRUMENTOS.find(i => i.id === 'ciwa').url });
+    const consumo = (d.ind.dia > 0 && d.periodo.emCurso) || d.episodios.some(x => x.c.massa > 0 && (x.e.quando === '30d' || x.e.quando === 'atual'));
+    const comConsumo = consumo ? ' Há consumo atual registrado.' : ' Não há consumo atual registrado. Confirme na anamnese.';
+    if (e.paciente.gest === 'gestante') add('critico', 'Contraindicações', 'Gestação informada.', 'A fonte recomenda não beber na gestação.' + comConsumo, regra('au-gestacao'));
+    if (['planeja', 'lactante'].includes(e.paciente.gest)) add('atencao', 'Contraindicações', e.paciente.gest === 'lactante' ? 'Lactação informada.' : 'Plano de gestação informado.', 'A fonte recomenda não beber ao planejar gestação. Na lactação, não beber é o mais seguro.' + comConsumo, regra('au-gestacao'));
+    const idade = M.lerNumero(e.paciente.idade, { max: 130 });
+    if (idade.valor !== null && idade.valor < 18) add('atencao', 'Contraindicações', 'Idade menor que 18 anos.', 'A fonte recomenda que menores de 18 anos não bebam.' + comConsumo, regra('au-menor18'));
+    if (e.paciente.med === 'sim') add('atencao', 'Contraindicações', 'Há uso de medicamento que interage com álcool.', 'A fonte inclui esta situação entre as que exigem evitar totalmente o álcool. Confira a interação de cada medicamento.', NIAAA_EVITAR);
+    for (const [k, n] of [['hepato', 'Hepatopatia'], ['pancreat', 'Pancreatite']])
+      if (e.paciente[k] === 'sim') add('atencao', 'Comorbidades', n + ' informada.', 'A fonte recomenda evitar totalmente o álcool em certas condições médicas, sem listá-las. A relevância desta condição requer avaliação médica.', NIAAA_EVITAR);
+    if (e.paciente.dep === 'sim') add('atencao', 'Comorbidades', 'Há histórico de dependência de álcool.', 'A fonte recomenda evitar totalmente o álcool na recuperação do transtorno por uso de álcool ou quando a pessoa não controla o consumo. Este registro não é um diagnóstico.', NIAAA_EVITAR);
+    for (const r of d.regras) for (const x of r.res) if (x.estado === 'atingido')
+      add('atencao', 'Consumo', `${r.regra.inst}: ${r.regra.titulo}. Critério atingido.`, (x.rotulo ? x.rotulo + '. ' : '') + r.regra.criterio + (x.motivo ? ' ' + x.motivo : ''), { nome: r.regra.pub, url: r.regra.url });
+    if (d.hist.conflitos.length) add('info', 'Dados', 'Há períodos sobrepostos.', 'Esses períodos não entram na exposição cumulativa. Corrija as datas no histórico.', null);
+    if (d.hist.multiEmCurso) add('info', 'Dados', 'Há mais de um período em curso.', 'A exposição cumulativa fica indeterminada. Mantenha só um período em curso.', null);
+    if (d.ind.ag.estado === 'parcial') add('info', 'Dados', 'O resultado é um subtotal.', `Registros incompletos ou inválidos: ${d.ind.ag.pendentes}. Eles não entram na soma.`, null);
+    if (d.ind.ag.ignorados) add('info', 'Dados', 'Há bebidas em um período de abstinência.', 'As bebidas foram preservadas, mas não entram na soma. Confira o tipo do período.', null);
+    const ordem = { critico: 0, atencao: 1, info: 2 };
+    return L.map((a, i) => [a, i]).sort((a, b) => ordem[a[0].nivel] - ordem[b[0].nivel] || a[1] - b[1]).map(x => x[0]);
+  }
+
+  /* ---------- Descrições ---------- */
+  const un = b => b.unidade === 'dose' ? 'doses' : b.unidade === 'g' ? 'g de etanol' : b.unidade;
+  const descBebida = b => {
+    const porVol = b.unidade === 'mL' || b.unidade === 'L';
+    return `${b.nome.trim() || 'Bebida sem nome'}: ${b.qtd.trim() || '?'} x ${b.valor.trim() || '?'} ${un(b)}${porVol ? ' a ' + (b.abv.trim() || '?') + '%' : ''}`;
+  };
+  const descFreq = r => r.base === 'intervalo' ? `${r.n.trim() || '?'} ocorrência(s) a cada ${r.intervalo.trim() || '?'} dias` : `${r.n.trim() || '?'} ocorrência(s) ${M.BASES[r.base].nome}`;
+  const nomePeriodo = (p, i) => p.nome.trim() || 'Período ' + (i + 1);
+  function descTempo(t, p) {
+    if (t.estado === 'valido') return t.datado
+      ? `de ${M.fmtData(t.ini)} (incluído) a ${M.fmtData(t.fim)} (não incluído), ${t.dias} dias, precisão: ${t.precisao}${p.emCurso ? ', em curso' : ''}`
+      : `duração estimada de ${p.duracao.trim()} ${p.unDuracao} (${M.fmtLongo(t.dias)} dias)${p.emCurso ? ', em curso' : ''}`;
+    return t.estado === 'invalido' ? 'tempo inválido' : 'tempo não informado';
+  }
+  function descUltima(u, casas) {
+    if (u.estado !== 'valido') return null;
+    const f = v => v >= 72 ? M.fmt(v / 24, casas) + ' dias' : M.fmt(v, casas) + ' h';
+    return u.min === u.max ? f(u.max) : `entre ${f(u.min)} e ${f(u.max)}`;
+  }
+  function descResultado(regra, x, casas) {
+    let t = (x.rotulo ? x.rotulo + ': ' : '') + ESTADO_REGRA[x.estado];
+    if (x.valor !== undefined) t += `. Valor: ${M.fmt(x.valor, casas)} ${regra.unidade}`;
+    if (x.limite !== undefined) t += `. Critério: ${regra.op === '>=' ? 'maior ou igual a' : 'maior que'} ${M.fmtLongo(x.limite)}`;
+    return t + '.' + (x.motivo ? ' ' + x.motivo + (/[.!?]$/.test(x.motivo) ? '' : '.') : '');
+  }
+
+  /* ---------- Memória de cálculo ---------- */
+  function linhasBebida(b, m) {
+    const f = M.fmtLongo, L = [];
+    if (m.estado !== 'valido' && m.massa === null) return ['  Dados incompletos ou inválidos. Não entra na soma.'];
+    const v = m.campos.valor.valor, q = m.campos.qtd.valor;
+    if (b.unidade === 'mL' || b.unidade === 'L') {
+      if (b.unidade === 'L') L.push(`  Conversão: ${f(v)} L x 1000 = ${f(m.mL)} mL`);
+      L.push(`  Massa por unidade: ${f(m.mL)} mL x ${f(m.campos.abv.valor)} / 100 x 0,789 g/mL = ${f(m.unidadeG)} g`);
+    } else if (b.unidade === 'g') L.push(`  Massa por unidade, informada em gramas: ${f(v)} g (sem densidade e sem teor)`);
+    else L.push(`  Massa por unidade: ${f(v)} doses x ${f(m.ref.g)} g (${m.ref.nome}) = ${f(m.unidadeG)} g (sem densidade e sem teor)`);
+    L.push(`  Massa por ocorrência: ${f(m.unidadeG)} g x ${f(q)} = ${f(m.massa)} g`);
+    return L;
+  }
+
+  function memoria(e, d) {
+    const f = M.fmtLongo, L = [], p = d.periodo, g = d.ind;
+    L.push('CONVENÇÕES', 'Densidade do etanol: 0,789 g/mL. Teor em % por volume.',
+      `Semana: 7 dias. Quinzena: 14 dias. Ano: 365,2425 dias. Mês: 365,2425 / 12 = ${f(M.DIAS_MES)} dias.`,
+      'Datas civis: o início é incluído e o fim não é incluído. Mês ou ano sem dia usa o primeiro dia como limite.',
+      'Comparações: usam valores não arredondados, com tolerância de 0,000000001 g para erro numérico. A exibição usa até 8 casas.', '');
+    L.push('PERÍODO SELECIONADO: ' + nomePeriodo(p, e.periodos.indexOf(p)));
+    if (g.ag.abstinencia) L.push('Abstinência informada: 0 g por dia (zero explícito).');
+    g.ag.itens.forEach(({ r, c }, i) => {
+      L.push(`${i + 1}. ${descBebida(r)}; ${descFreq(r)}`, ...linhasBebida(r, c));
+      if (c.taxaDia !== null) L.push(`  Taxa diária: ${f(c.massa)} g x ${f(c.campos.n.valor)} / ${f(c.dias)} dias = ${f(c.taxaDia)} g/dia`);
+      else if (c.massa !== null) L.push('  Frequência incompleta ou inválida. Não entra na soma.');
+    });
+    if (g.dia !== null) {
+      L.push(`${g.ag.estado === 'parcial' ? 'Subtotal conhecido' : 'Soma'} por dia corrido: ${f(g.dia)} g/dia`,
+        `Por semana: x 7 = ${f(g.semana)} g`, `Por mês médio: x ${f(M.DIAS_MES)} = ${f(g.mes)} g`, `Por ano (estimativa anualizada): x 365,2425 = ${f(g.ano)} g`,
+        ...DOSES.filter(r => r.g).map(r => `Doses por semana, ${r.nome}: ${f(g.semana)} / ${f(r.g)} = ${f(g.semana / r.g)}`));
+    } else L.push('Soma: desconhecida.');
+    for (const [n, x] of [['dia de consumo', g.porDiaConsumo], ['episódio', g.porEpisodio]])
+      L.push(x.valor === null || x.valor === undefined ? `Média por ${n}: não calculada. ${x.motivo}` : `Média por ${n}: ${f(g.dia)} g/dia x ${f(x.dias)} dias / ${f(x.n)} = ${f(x.valor)} g`);
+    if (d.episodios.length) L.push('', 'EPISÓDIOS (não entram na média do período)');
+    d.episodios.forEach(({ e: ep, c }, i) => {
+      L.push(M.nomeEpisodio(ep, i));
+      c.itens.forEach(({ b, m }) => L.push(' ' + descBebida(b), ...linhasBebida(b, m)));
+      L.push(`  ${c.estado === 'parcial' ? 'Subtotal' : 'Total'} do episódio: ${c.massa === null ? 'desconhecido' : f(c.massa) + ' g'}. Duração: ${c.horas.valor === null ? 'não informada' : f(c.horas.valor) + ' h'}.`);
+    });
+    L.push('', 'EXPOSIÇÃO CUMULATIVA');
+    d.hist.itens.forEach((i, k) => L.push(`${nomePeriodo(i.p, k)}: ` + (i.incluido
+      ? `${f(i.ag.taxaDia)} g/dia x ${f(i.t.dias)} dias / 1000 = ${f(i.kg)} kg${i.ag.estado === 'parcial' ? ' (subtotal)' : ''}`
+      : 'não incluído. ' + motivoExclusao(i, d.hist))));
+    d.hist.lacunas.forEach(l => L.push(`Lacuna de ${M.fmtData(l.ini)} a ${M.fmtData(l.fim)}, ${l.dias} dias: consumo desconhecido. Não entra na soma.`));
+    L.push(d.hist.kg === null ? 'Exposição cumulativa: desconhecida.' : `${d.hist.estado === 'valido' ? 'Total' : 'Subtotal conhecido'}: ${f(d.hist.kg)} kg em ${f(d.hist.dias)} dias incluídos.`);
+    L.push('', 'REGRAS CLÍNICAS');
+    for (const r of d.regras) for (const x of r.res)
+      L.push(`${r.regra.inst}, ${r.regra.titulo}: ${descResultado(r.regra, x, 8)}`
+        + (x.valor !== undefined && !r.regra.contagemRelatada && !r.regra.emGramas ? ` Conversão: gramas / ${f(r.regra.doseG)}.` : ''));
+    return L;
+  }
+  function motivoExclusao(i, h) {
+    if (i.conflito) return 'Há sobreposição com outro período.';
+    if (i.t.estado !== 'valido') return i.t.erro || 'Faltam datas ou duração.';
+    if (h.multiEmCurso) return 'Há mais de um período em curso.';
+    if (i.ag.taxaDia === null) return 'Consumo desconhecido.';
+    if (h.naoVerificavel) return 'Falta confirmar que os períodos não se sobrepõem.';
+    return '';
+  }
+
+  /* ---------- Texto para prontuário ---------- */
+  const SECOES = congelar([
+    ['consumo', 'Consumo'], ['alertas', 'Alertas'], ['episodios', 'Episódios'], ['historico', 'Histórico'], ['clinicos', 'Dados clínicos'],
+    ['abstinencia', 'Abstinência'], ['instrumentos', 'Instrumentos'], ['diretrizes', 'Diretrizes'], ['memoria', 'Memória de cálculo']
+  ]);
+  const FORMATOS = congelar({
+    resumido: ['consumo', 'alertas'],
+    padrao: ['consumo', 'alertas', 'episodios', 'historico', 'clinicos', 'abstinencia', 'instrumentos'],
+    completo: SECOES.map(s => s[0])
+  });
+
+  function texto(e, d, formato, secoes) {
+    const c = e.casas, g = d.ind, L = [], tem = s => secoes.includes(s), longo = formato !== 'resumido';
+    const gr = v => v === null ? 'desconhecido' : M.fmt(v, c) + ' g';
+    const titulo = t => { if (L.length) L.push(''); L.push(t.toUpperCase()); };
+    if (tem('consumo')) {
+      titulo('Consumo de álcool (estimativa por relato)');
+      L.push('Período: ' + nomePeriodo(d.periodo, e.periodos.indexOf(d.periodo)) + (d.periodo.emCurso ? ' (em curso)' : ' (encerrado)') + '.');
+      if (g.ag.abstinencia) L.push('Abstinência informada: 0 g.');
+      else if (g.dia === null) L.push('Consumo: não informado ou incompleto.');
+      else {
+        if (longo) g.ag.itens.filter(i => i.c.estado === 'valido').forEach(({ r, c: k }) => L.push(`- ${descBebida(r)}; ${descFreq(r)}; ${gr(k.massa)} por ocorrência. Origem: ${r.origem}.`));
+        const pre = g.ag.estado === 'parcial' ? `Subtotal conhecido (registros fora da soma: ${g.ag.pendentes})` : 'Etanol estimado';
+        L.push(`${pre}: ${gr(g.semana)} por semana; ${gr(g.dia)} por dia corrido.`);
+        if (longo) L.push(`Estimativa por mês médio: ${gr(g.mes)}. Estimativa anualizada: ${gr(g.ano)}. Não é o total histórico.`);
+        const ref = DOSES.find(x => x.id === e.doseInd);
+        if (longo && ref && ref.g) L.push(`Equivalência: ${M.fmt(g.semana / ref.g, c)} doses por semana (${ref.nome}).`);
+        const sub = x => x.estado === 'parcial' ? ' (subtotal)' : '';
+        if (g.porDiaConsumo.valor != null) L.push(`Média por dia de consumo: ${gr(g.porDiaConsumo.valor)}${sub(g.porDiaConsumo)}.`);
+        if (g.porEpisodio.valor != null) L.push(`Média por episódio: ${gr(g.porEpisodio.valor)}${sub(g.porEpisodio)}.`);
+      }
+    }
+    if (tem('alertas')) {
+      titulo('Alertas');
+      const n = { critico: 'CRÍTICO', atencao: 'ATENÇÃO', info: 'INFORMAÇÃO' };
+      if (!d.alertas.length) L.push('Nenhum alerta com os dados informados. Isso não indica ausência de risco.');
+      d.alertas.forEach(a => L.push(`- [${n[a.nivel]}] ${a.titulo}${longo ? ' ' + a.porque + (a.fonte ? ' Fonte: ' + a.fonte.nome + '.' : '') : ''}`));
+    }
+    if (tem('episodios')) {
+      titulo('Episódios');
+      if (!d.episodios.length) L.push('Não informados.');
+      const q = { '30d': 'nos últimos 30 dias', atual: 'no período atual, há mais de 30 dias', antigo: 'anterior ao período atual', '': 'data não informada' };
+      d.episodios.forEach(({ e: ep, c: k }, i) => {
+        L.push(`- ${M.nomeEpisodio(ep, i)}: ${k.estado === 'parcial' ? 'subtotal de ' : ''}${gr(k.massa)}; duração: ${k.horas.valor === null ? 'não informada' : M.fmtLongo(k.horas.valor) + ' h'}; ${q[ep.quando]}; frequência: ${ep.freq.trim() || 'não informada'}.`);
+        k.itens.filter(x => x.m.massa !== null).forEach(x => L.push('  ' + descBebida(x.b) + '.'));
+      });
+    }
+    if (tem('historico')) {
+      titulo('Histórico');
+      d.hist.itens.forEach((i, k) => L.push(`- ${nomePeriodo(i.p, k)}: ${i.p.tipo === 'abstinencia' ? 'abstinência (0 g)' : 'consumo, ' + (i.ag.taxaDia === null ? 'massa desconhecida' : (i.ag.estado === 'parcial' ? 'subtotal de ' : '') + gr(i.ag.taxaDia * 7) + ' por semana')}; ${descTempo(i.t, i.p)}.`));
+      d.hist.lacunas.forEach(l => L.push(`- Lacuna de ${M.fmtData(l.ini)} a ${M.fmtData(l.fim)}: consumo desconhecido.`));
+      L.push(d.hist.kg === null ? 'Exposição cumulativa: desconhecida.' : `Exposição cumulativa estimada${d.hist.estado === 'valido' ? '' : ' (subtotal conhecido)'}: ${M.fmt(d.hist.kg, Math.max(c, 1))} kg em ${M.fmt(d.hist.dias, 0)} dias incluídos.`);
+    }
+    if (tem('clinicos')) {
+      titulo('Dados clínicos');
+      const p = e.paciente, num = (t, u) => { const n = M.lerNumero(t); return n.valor === null ? 'não informado' : M.fmtLongo(n.valor) + u; };
+      const idade = M.lerNumero(p.idade, { max: 130 });
+      L.push(`Sexo biológico: ${ROT.sexo[p.sexo] || 'não informado'}. Idade: ${idade.valor === null ? 'não informada' : M.fmtLongo(idade.valor) + ' anos'}. Peso: ${num(p.peso, ' kg')}.`,
+        `Gestação e lactação: ${ROT.gest[p.gest] || 'não informado'}.`,
+        ROT_CLIN.map(([k, n]) => `${n}: ${ROT.sn[p[k]] || 'não informado'}`).join('. ') + '.');
+    }
+    if (tem('abstinencia')) {
+      titulo('Abstinência');
+      const u = descUltima(d.ultima, c);
+      L.push(u ? `Tempo desde a última ingestão: ${u}, com referência em ${e.ref.data} às ${e.ref.hora}. Precisão: ${d.ultima.precisao}.` : 'Última ingestão: não informada ou inválida.',
+        `Convulsão prévia na abstinência: ${ROT.sn[e.abst.convulsao] || 'não informado'}. Delirium tremens prévio: ${ROT.sn[e.abst.delirium] || 'não informado'}.`);
+    }
+    if (tem('instrumentos')) {
+      titulo('Instrumentos');
+      let n = 0;
+      for (const x of Object.values(d.instrumentos)) {
+        if (x.pt.estado === 'vazio') continue;
+        n++;
+        const base = `- ${x.inst.nome}: ${x.pt.respondidos} de ${x.pt.total} itens aplicáveis respondidos`;
+        if (x.bloqueioCom) L.push(base + '. Total não exibido: não há confirmação de respostas confiáveis.');
+        else if (x.pt.estado !== 'valido') L.push(base + '. Incompleto, sem total e sem interpretação.');
+        else L.push(base + `. ${x.inst.notaTexto ? x.inst.notaTexto + '. ' : ''}${x.inst.contagem ? 'Critérios presentes' : 'Pontuação'}: ${x.pt.soma} de ${x.inst.max}.` + (x.interpretacao ? ` ${x.interpretacao}.` : ' Sem classificação.') + ' Não é um diagnóstico.');
+      }
+      if (!n) L.push('Nenhum instrumento respondido.');
+    }
+    if (tem('diretrizes')) {
+      titulo('Diretrizes (resultados independentes)');
+      for (const r of d.regras) for (const x of r.res)
+        L.push(`- ${r.regra.inst}, ${r.regra.titulo}: ${descResultado(r.regra, x, c)} Janela: ${r.regra.janelaTxt}. Fonte: ${r.regra.pub}.`);
+    }
+    if (tem('memoria')) { titulo('Memória de cálculo'); L.push(...memoria(e, d)); }
+    if (!secoes.length) L.push('Nenhum conteúdo selecionado.');
+    else L.push('', 'Valores estimados por relato. Ferramenta auxiliar: este texto não substitui a avaliação médica.');
+    return L.join('\n');
+  }
+
+  return { derivar, texto, memoria, descBebida, descFreq, nomePeriodo, descTempo, descUltima, descResultado, motivoExclusao, SECOES, FORMATOS, ESTADO_REGRA };
+})();
+
+/* ESTADO DA SESSÃO: só em memória. Identificadores sem dados pessoais. */
+const Estado = (() => {
+  let seq = 0;
+  const id = p => p + (++seq);
+  const bebida = (c = {}) => ({ id: id('b'), catalogo: '', nome: '', unidade: 'mL', valor: '', abv: '', qtd: '', doseRef: DOSE_PADRAO, n: '', base: 'semana', intervalo: '', origem: 'informado pelo usuário', ...c });
+  const doCatalogo = k => bebida({ catalogo: k.id, nome: k.nome, valor: String(k.mL), abv: String(k.abv).replace('.', ','), origem: 'estimativa do catálogo' });
+  const duplicar = b => ({ ...b, id: id('b') });
+  const periodo = (c = {}) => ({ id: id('p'), nome: '', tipo: 'consumo', tempo: '', inicio: '', fim: '', emCurso: false, duracao: '', unDuracao: 'anos', regular: '', diasDistintos: '', epsDistintos: '', baseDistintos: 'semana', registros: [], ...c });
+  const episodio = () => ({ id: id('e'), tipo: 'habitual', horas: '', freq: '', quando: '', dia: '', dosesRelatadas: '', componentes: [] });
+  const agora = () => {
+    const d = new Date(), z = x => String(x).padStart(2, '0');
+    return { data: `${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()}`, hora: `${z(d.getHours())}:${z(d.getMinutes())}` };
+  };
+  function novo() {
+    const p = periodo({ nome: 'Período atual', emCurso: true });
+    return {
+      modo: 'rapido', tema: 'auto', fonte: 100, casas: 1, graficos: true, doseInd: DOSE_PADRAO,
+      indicadores: ['dia', 'semana', 'episodio', 'classificacoes'], filtroInst: '', filtroEstado: '',
+      ref: agora(), semSobreposicao: false, periodos: [p], periodoSel: p.id, episodios: [],
+      paciente: { sexo: '', idade: '', peso: '', gest: '', hepato: '', pancreat: '', med: '', dep: '' },
+      abst: { data: '', hora: '', convulsao: '', delirium: '' }, comunicacao: '',
+      respostas: { audit: {}, cage: {}, dsm: {}, pawss: {}, ciwa: {} },
+      // manual: null = texto automático. base = texto automático no início da edição.
+      editor: { formato: 'resumido', secoes: [...Relatorio.FORMATOS.resumido], manual: null, base: null, fonteImp: 'sans', tamImp: 11 },
+      abertos: {}, revisao: 0
+    };
+  }
+  return { novo, bebida, doCatalogo, duplicar, periodo, episodio, agora };
+})();
+
+/* INTERFACE: lê o estado central e aplica ações explícitas do usuário. */
+(() => {
+  const M = Motor, R = Relatorio;
+  let E = Estado.novo(), D = null, textoAuto = '', estreita = false;
+  const $ = id => document.getElementById(id);
+
+  /* ---------- DOM ---------- */
+  function h(tag, props, ...filhos) {
+    const svg = ['svg', 'rect', 'text', 'g', 'line', 'title', 'path', 'pattern', 'defs'].includes(tag);
+    const el = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'value' || k === 'checked' || k === 'selected') { el[k] = v; if (k !== 'value') el.setAttribute(k, ''); }
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    el.append(...filhos.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false && x !== ''));
+    return el;
+  }
+  /* Troca o conteúdo e preserva foco e cursor. Não altera o DOM se nada mudou. */
+  function trocar(alvo, ...nos) {
+    const novo = h('div', null, nos);
+    if (novo.childNodes.length === alvo.childNodes.length && [...novo.childNodes].every((n, i) => n.isEqualNode(alvo.childNodes[i])) && !alvo.querySelector('input,select,textarea')) return;
+    const at = document.activeElement, id = at && alvo.contains(at) ? at.id : '';
+    let sel = null;
+    try { if (id && at.selectionStart !== null) sel = [at.selectionStart, at.selectionEnd]; } catch { /* campo sem cursor */ }
+    const rolagem = alvo.scrollTop;
+    alvo.replaceChildren(...novo.childNodes);
+    alvo.scrollTop = rolagem;
+    if (id && $(id)) {
+      $(id).focus({ preventScroll: true });
+      if (sel && $(id).setSelectionRange) try { $(id).setSelectionRange(...sel); } catch { /* idem */ }
+    }
+  }
+
+  const vivos = new Map();       // id -> função que gera conteúdo derivado
+  const validadores = new Map(); // id do campo -> função que retorna {erro, aviso}
+  const vivo = (id, fn, props) => { vivos.set(id, fn); return h('div', { id, ...props }, fn()); };
+
+  function mudar(fn, ...regioes) {
+    fn();
+    E.revisao++;
+    derivar();
+    regioes.forEach(r => estruturas[r] ? estruturas[r]() : renderModulo(r));
+    atualizar();
+  }
+  function derivar() {
+    D = R.derivar(E);
+    textoAuto = R.texto(E, D, E.editor.formato, E.editor.secoes);
+  }
+  function atualizar() {
+    for (const [id, fn] of vivos) {
+      const el = $(id);
+      if (!el) { vivos.delete(id); continue; }
+      const fechado = el.closest('details:not([open])');
+      if (fechado && !el.closest('summary')) continue;   // atualiza ao abrir
+      trocar(el, fn());
+    }
+    for (const id of [...validadores.keys()]) validar(id);
+    sincronizarEditor();
+    medir();
+  }
+  /* Ao abrir uma seção, atualiza só o conteúdo dela. Atualizar a página inteira aqui
+     recria outras seções abertas, que disparam novos eventos "toggle" em cascata. */
+  function alternar(chave, el) {
+    if (!!E.abertos[chave] === el.open) return;
+    E.abertos[chave] = el.open;
+    if (!el.open) return;
+    for (const [id, fn] of vivos) { const v = $(id); if (v && el.contains(v) && !v.closest('summary') && !v.closest('details:not([open])')) trocar(v, fn()); }
+    if (el.contains($('ed-texto'))) sincronizarEditor();
+  }
+  function validar(id) {
+    const el = $(id);
+    if (!el) return validadores.delete(id);
+    const { erro = '', aviso = '' } = validadores.get(id)() || {};
+    if (erro) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    const e = $(id + '-erro'), a = $(id + '-av');
+    if (e.textContent !== erro) e.textContent = erro;
+    const ta = aviso ? 'Aviso: ' + aviso : '';
+    if (a.textContent !== ta) a.textContent = ta;
+  }
+
+  let tAviso;
+  function avisar(msg) { clearTimeout(tAviso); $('aviso').textContent = msg; tAviso = setTimeout(() => { $('aviso').textContent = ''; }, 5000); }
+  let ultimoAnuncio = '';
+  function anunciar() {
+    const g = D.ind, crit = D.alertas.filter(a => a.nivel === 'critico').length;
+    const t = (g.semana === null ? 'Consumo semanal desconhecido.' : `${g.ag.estado === 'parcial' ? 'Subtotal' : 'Consumo'}: ${M.fmt(g.semana, E.casas)} gramas por semana.`) + (crit ? ` Alertas críticos: ${crit}.` : '');
+    if (t !== ultimoAnuncio) { ultimoAnuncio = t; $('anuncio').textContent = t; }
+  }
+
+  /* ---------- Componentes ---------- */
+  /* obj[chave] é o dado. regioes: partes a refazer após a mudança. */
+  function campo(id, rot, obj, chave, { opcoes, dica, val, modo = 'decimal', regioes = [], apos, desab } = {}) {
+    const desc = [dica && id + '-dica', id + '-erro', id + '-av'].filter(Boolean).join(' ');
+    const ao = ev => mudar(() => { obj[chave] = ev.target.value; if (apos) apos(); }, ...regioes);
+    const ctl = opcoes
+      ? h('select', { id, 'aria-describedby': desc, disabled: desab, onchange: ao }, opcoes.map(([v, t, off]) => h('option', { value: v, selected: String(obj[chave]) === v, disabled: off }, t)))
+      : h('input', { id, type: 'text', inputmode: modo, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': desc, value: obj[chave], oninput: ao });
+    if (val) validadores.set(id, val);
+    return h('div', { class: 'campo' }, h('label', { for: id }, rot), ctl,
+      dica && h('span', { class: 'dica', id: id + '-dica' }, dica),
+      h('span', { class: 'erro', id: id + '-erro' }), h('span', { class: 'alerta-txt', id: id + '-av' }));
+  }
+  const marca = (id, rot, marcado, ao) => h('label', { class: 'opcao', for: id }, h('input', { type: 'checkbox', id, checked: marcado, onchange: e => ao(e.target.checked) }), h('span', null, rot));
+  const botao = (txt, ao, props = {}) => h('button', { type: 'button', onclick: ao, ...props }, txt);
+  const link = (url, txt) => url ? h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', referrerpolicy: 'no-referrer' }, txt + ' (abre o site externo)') : txt;
+  const P = (...t) => h('p', null, t);
+  const etq = (t, c = '') => h('span', { class: 'etq ' + c }, t);
+  function detalhes(chave, titulo, corpo, cls = 'sec') {
+    return h('details', { class: cls, open: !!E.abertos[chave], ontoggle: e => alternar(chave, e.currentTarget) },
+      h('summary', { id: 'sm-' + chave }, titulo), h('div', { class: 'corpo' }, corpo));
+  }
+  function ajuda(chave, origem, ...textos) {
+    const d = detalhes('aj-' + chave, 'Ajuda: ' + textos.shift(), [textos.map(t => P(t)),
+      h('div', null, botao('Fechar a ajuda e voltar ao campo', () => { d.open = false; ($(origem) || $('sm-aj-' + chave)).focus(); }))], 'ajuda');
+    return d;
+  }
+  const errNum = (v, aviso) => ({ erro: v.estado === 'invalido' ? v.erro : '', aviso });
+  const SN = [['', 'Não informado'], ['nao', 'Não'], ['sim', 'Sim']];
+  const BASES = Object.entries(M.BASES).map(([k, v]) => [k, v.nome]);
+  const opDoses = () => [['', 'Selecione a referência'], ...DOSES.map(d => [d.id, d.nome, !d.g])];
+  const periodoSel = () => E.periodos.find(p => p.id === E.periodoSel);
+
+  function dialogo(titulo, corpo, acoes) {
+    const dlg = $('dialogo'), volta = document.activeElement && document.activeElement.id;
+    dlg.replaceChildren(h('div', { class: 'pilha' }, h('h2', { id: 'dlg-t' }, titulo), corpo,
+      h('div', { class: 'linha' }, acoes.map(([t, ao, cls]) => botao(t, () => { dlg.close(); if (ao) ao(); }, { class: cls })))));
+    dlg.setAttribute('aria-labelledby', 'dlg-t');
+    dlg.onclose = () => { if (volta && $(volta)) $(volta).focus(); };
+    dlg.showModal();
+  }
+
+  /* ---------- Cabeçalho ---------- */
+  const MODOS = [['rapido', 'Rápido'], ['completo', 'Completo'], ['rastreio', 'Rastreio'], ['abstinencia', 'Abstinência']];
+  let menuAberto = false;
+  function cabecalho() {
+    const fechar = foco => { menuAberto = false; $('menu-caixa').hidden = true; $('bt-menu').setAttribute('aria-expanded', 'false'); if (foco) $('bt-menu').focus(); };
+    const cmd = (t, ao, props) => botao(t, () => { fechar(); ao(); }, props);
+    trocar($('cabecalho'), h('div', { class: 'cab' },
+      h('h1', null, 'Calculadora Clínica de Álcool ', h('small', null, 'v' + VERSAO)),
+      h('div', { class: 'campo' }, h('label', { for: 'modo', class: 'oculto' }, 'Modo'),
+        h('select', { id: 'modo', onchange: e => mudar(() => { E.modo = e.target.value; }, 'modulos') }, MODOS.map(([v, t]) => h('option', { value: v, selected: E.modo === v }, 'Modo: ' + t)))),
+      h('div', { class: 'campo' }, h('label', { for: 'tema', class: 'oculto' }, 'Tema'),
+        h('select', { id: 'tema', onchange: e => { E.tema = e.target.value; aparencia(); } }, [['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([v, t]) => h('option', { value: v, selected: E.tema === v }, 'Tema: ' + t)))),
+      h('div', { class: 'menu', onkeydown: e => { if (e.key === 'Escape' && menuAberto) fechar(true); } },
+        botao('Comandos', () => { menuAberto = !menuAberto; $('menu-caixa').hidden = !menuAberto; $('bt-menu').setAttribute('aria-expanded', String(menuAberto)); }, { id: 'bt-menu', 'aria-expanded': String(menuAberto), 'aria-controls': 'menu-caixa' }),
+        h('div', { class: 'caixa', id: 'menu-caixa', hidden: !menuAberto },
+          h('div', { class: 'par' },
+            cmd('Início', () => { scrollTo(0, 0); $('principal').focus({ preventScroll: true }); }, { id: 'cmd-inicio' }),
+            cmd('Fim', () => { const s = sumarios(); s[s.length - 1].focus(); scrollTo(0, document.documentElement.scrollHeight); }, { id: 'cmd-fim' }),
+            cmd('Módulo anterior', () => navegar(-1), { id: 'cmd-ant' }), cmd('Próximo módulo', () => navegar(1), { id: 'cmd-prox' }),
+            cmd('Expandir tudo', () => todos(true), { id: 'cmd-exp' }), cmd('Recolher tudo', () => todos(false), { id: 'cmd-rec' })),
+          cmd('Copiar texto do prontuário', copiar, { id: 'cmd-copiar' }),
+          h('div', { class: 'campo' }, h('label', { for: 'fonte' }, 'Tamanho do texto'),
+            h('select', { id: 'fonte', onchange: e => { E.fonte = +e.target.value; aparencia(); atualizar(); } }, [90, 100, 115, 130, 150].map(v => h('option', { value: String(v), selected: E.fonte === v }, v + '%')))),
+          cmd('Limpar tudo', confirmarLimpeza, { class: 'perigo', id: 'cmd-limpar' })))));
+  }
+  const sumarios = () => [...document.querySelectorAll('details.modulo>summary')];
+  let moduloAtual = -1;
+  function navegar(passo) {
+    const s = sumarios();
+    moduloAtual = Math.min(s.length - 1, Math.max(0, moduloAtual + passo));
+    s[moduloAtual].focus();
+  }
+  function todos(aberto) { document.querySelectorAll('details.modulo').forEach(d => { d.open = aberto; E.abertos['m-' + d.id.slice(4)] = aberto; }); atualizar(); }
+  function confirmarLimpeza() {
+    dialogo('Limpar todos os dados?', P('Todos os dados e preferências desta sessão serão apagados. Arquivos, impressões e textos já copiados não serão apagados.'),
+      [['Cancelar', null], ['Limpar tudo', () => { reiniciar(); avisar('Dados apagados. A ferramenta voltou ao estado inicial.'); }, 'perigo']]);
+  }
+  function reiniciar() {
+    E = Estado.novo(); menuAberto = false; painelAberto = null; moduloAtual = -1; busca.termo = ''; busca.cat = ''; busca.aberta = false; ultimoAnuncio = '';
+    $('anuncio').textContent = ''; $('impressao').replaceChildren(); vivos.clear(); validadores.clear();
+    aparencia(); derivar(); tudo(); scrollTo(0, 0);
+  }
+  function aparencia() {
+    document.documentElement.dataset.tema = E.tema;
+    document.documentElement.style.fontSize = E.fonte + '%';
+    medir();
+  }
+  /* A largura efetiva considera a fonte. Fonte maior usa o layout mais estreito. */
+  function medir() {
+    const w = innerWidth / (E.fonte / 100), c = document.documentElement.classList, antes = estreita;
+    estreita = w < 960;
+    c.toggle('estreita', estreita); c.toggle('cartoes', w < 1280); c.toggle('compacta', w < 600);
+    if (antes !== estreita && $('pn-corpo')) renderPainelAberto();
+    const s = document.documentElement.style;
+    s.setProperty('--topo', $('cabecalho').offsetHeight + 'px');
+    const pt = document.querySelector('.pn-topo');
+    s.setProperty('--barra', (estreita && pt ? pt.offsetHeight : 0) + 'px');
+  }
+
+  /* ---------- Alertas ---------- */
+  const NIVEL = { critico: 'Crítico', atencao: 'Atenção', info: 'Informação' };
+  const blocoAlerta = a => h('li', { class: 'faixa ' + a.nivel }, h('strong', null, `${NIVEL[a.nivel]} | ${a.categoria}: ${a.titulo}`), P(a.porque),
+    a.fonte && P('Fonte: ', link(a.fonte.url, a.fonte.nome)));
+  const criticos = () => D.alertas.filter(a => a.nivel === 'critico');
+
+  /* ---------- Calculadora ---------- */
+  const busca = { termo: '', cat: '', aberta: false, ativo: -1 };
+  const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const achados = () => CATALOGO.filter(k => (!busca.cat || k.categoria === busca.cat) && norm(k.nome + ' ' + k.categoria).includes(norm(busca.termo)));
+
+  function adicionar(b) {
+    busca.termo = ''; busca.aberta = false; busca.ativo = -1;
+    mudar(() => periodoSel().registros.push(b), 'calculadora');
+    const alvo = $((b.nome ? 'qtd-' : 'nome-') + b.id);
+    if (alvo) alvo.focus();
+    avisar(b.nome ? `${b.nome} adicionada. Confirme o volume e o teor. Informe a quantidade e a frequência.` : 'Bebida personalizada adicionada.');
+  }
+  function listaSugestoes() {
+    const cx = $('sugestoes'), inp = $('busca'), L = busca.aberta ? achados() : [];
+    inp.setAttribute('aria-expanded', String(busca.aberta && L.length > 0));
+    if (busca.ativo >= L.length) busca.ativo = L.length - 1;
+    if (busca.ativo >= 0) inp.setAttribute('aria-activedescendant', 'sg-' + L[busca.ativo].id); else inp.removeAttribute('aria-activedescendant');
+    cx.hidden = !L.length;
+    cx.replaceChildren(...L.map((k, i) => h('li', { id: 'sg-' + k.id, role: 'option', 'aria-selected': String(i === busca.ativo), onmousedown: e => e.preventDefault(), onclick: () => adicionar(Estado.doCatalogo(k)) },
+      h('span', null, k.nome), h('span', null, `${k.mL} mL, ${String(k.abv).replace('.', ',')}%`))));
+    $('busca-st').textContent = busca.aberta ? (L.length ? `Sugestões: ${L.length}. Use as setas e Enter.` : 'Nenhuma bebida encontrada. Adicione uma bebida personalizada.') : '';
+    if (busca.ativo >= 0) cx.children[busca.ativo].scrollIntoView({ block: 'nearest' });
+  }
+  function blocoBusca() {
+    const cats = [...new Set(CATALOGO.map(k => k.categoria))];
+    return h('div', { class: 'pilha' },
+      h('div', null, h('h3', { id: 'at-t' }, 'Bebidas comuns'), h('div', { class: 'linha', role: 'group', 'aria-labelledby': 'at-t' },
+        CATALOGO.filter(k => k.atalho).map(k => botao(k.nome, () => adicionar(Estado.doCatalogo(k)), { id: 'at-' + k.id })))),
+      h('div', { class: 'grade' },
+        h('div', { class: 'campo busca' }, h('label', { for: 'busca' }, 'Pesquisar bebida'),
+          h('input', {
+            id: 'busca', type: 'text', role: 'combobox', autocomplete: 'off', spellcheck: 'false', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'sugestoes', 'aria-describedby': 'busca-st', value: busca.termo,
+            oninput: e => { busca.termo = e.target.value; busca.aberta = !!busca.termo.trim() || !!busca.cat; busca.ativo = -1; listaSugestoes(); },
+            onkeydown: e => {
+              const n = achados().length;
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault(); busca.aberta = true;
+                if (n) busca.ativo = e.key === 'ArrowDown' ? (busca.ativo + 1) % n : (busca.ativo <= 0 ? n - 1 : busca.ativo - 1);
+                listaSugestoes();
+              } else if (e.key === 'Enter' && busca.aberta && n) { e.preventDefault(); adicionar(Estado.doCatalogo(achados()[Math.max(0, busca.ativo)])); }
+              else if (e.key === 'Escape') { busca.aberta = false; busca.ativo = -1; listaSugestoes(); }
+            },
+            onblur: () => { busca.aberta = false; busca.ativo = -1; listaSugestoes(); }
+          }),
+          h('ul', { id: 'sugestoes', class: 'sugestoes', role: 'listbox', 'aria-label': 'Bebidas encontradas', hidden: true }),
+          h('span', { class: 'dica', id: 'busca-st', role: 'status' })),
+        h('div', { class: 'campo' }, h('label', { for: 'busca-cat' }, 'Categoria'),
+          h('select', { id: 'busca-cat', onchange: e => { busca.cat = e.target.value; $('busca').focus(); busca.aberta = !!busca.cat; listaSugestoes(); } },
+            h('option', { value: '' }, 'Todas as categorias'), cats.map(c => h('option', { value: c, selected: busca.cat === c }, c))))),
+      h('div', null, botao('Adicionar bebida personalizada', () => adicionar(Estado.bebida()), { id: 'bt-pers' })));
+  }
+
+  /* Campos de massa, usados nos registros e nos episódios. */
+  function camposMassa(b, regioes) {
+    const calc = () => M.massaBebida(b, DOSES).campos;
+    const origem = () => { if (b.catalogo) b.origem = 'estimativa do catálogo, editada'; };
+    const porVol = b.unidade === 'mL' || b.unidade === 'L';
+    return {
+      nome: campo('nome-' + b.id, 'Bebida', b, 'nome', { modo: 'text' }),
+      valor: [
+        campo('valor-' + b.id, porVol ? 'Volume por unidade' : b.unidade === 'g' ? 'Massa de etanol por unidade' : 'Doses por unidade', b, 'valor', { apos: origem, val: () => errNum(calc().valor) }),
+        campo('un-' + b.id, 'Unidade', b, 'unidade', { regioes, apos: origem, opcoes: [['mL', 'mL'], ['L', 'L'], ['g', 'g de etanol'], ['dose', 'doses']] }),
+        b.unidade === 'dose' && campo('ref-' + b.id, 'Referência da dose', b, 'doseRef', { opcoes: opDoses() })],
+      abv: porVol ? campo('abv-' + b.id, 'Teor (% vol.)', b, 'abv', { apos: origem, val: () => errNum(calc().abv || {}) }) : h('span', { class: 'dica' }, 'Teor não se aplica'),
+      qtd: campo('qtd-' + b.id, 'Quantidade (unidades)', b, 'qtd', { val: () => errNum(calc().qtd) })
+    };
+  }
+
+  function linhaRegistro(b, i, p) {
+    const c = camposMassa(b, ['calculadora']), calc = () => M.calcRegistro(b, DOSES), desc = `registro ${i + 1}`;
+    const td = (cls, ...f) => h('td', { class: cls, role: 'cell' }, f);
+    return h('tr', { role: 'row', id: 'reg-' + b.id },
+      td('c-nome', c.nome, vivo('or-' + b.id, () => [h('span', { class: 'dica' }, 'Origem: ' + b.origem + '.'), calc().avisos.map(a => h('div', { class: 'alerta-txt' }, 'Valor incomum: ' + a + ' Confirme.'))])),
+      td('c-val', c.valor), td('c-abv', c.abv), td('c-qtd', c.qtd),
+      td('c-freq', campo('n-' + b.id, 'Ocorrências', b, 'n', { val: () => errNum(calc().campos.n) }),
+        campo('base-' + b.id, 'Base da frequência', b, 'base', { regioes: ['calculadora'], opcoes: BASES }),
+        b.base === 'intervalo' && campo('int-' + b.id, 'Intervalo N (dias)', b, 'intervalo', { dica: 'N em dias', val: () => errNum(calc().campos.intervalo || {}) })),
+      td('c-res', vivo('res-' + b.id, () => {
+        const k = calc(), est = { valido: 'Válido', parcial: 'Incompleto', vazio: 'Vazio', invalido: 'Inválido' }[k.estado];
+        return [h('div', null, k.massa === null ? 'Massa desconhecida' : M.fmt(k.massa, E.casas) + ' g por ocorrência'), etq(est, k.estado === 'invalido' ? 'critico' : k.estado === 'valido' ? '' : 'atencao')];
+      })),
+      td('c-ac', h('div', { class: 'acoes' },
+        botao('Duplicar', () => { const n = Estado.duplicar(b); mudar(() => p.registros.splice(p.registros.indexOf(b) + 1, 0, n), 'calculadora'); $('nome-' + n.id).focus(); avisar('Cópia criada.'); }, { id: 'dup-' + b.id, 'aria-label': 'Duplicar ' + desc }),
+        botao('Excluir', () => { const k = p.registros.indexOf(b); mudar(() => p.registros.splice(k, 1), 'calculadora'); const s = p.registros[Math.min(k, p.registros.length - 1)]; (s ? $('exc-' + s.id) : $('busca')).focus(); avisar('Registro excluído.'); }, { id: 'exc-' + b.id, class: 'perigo', 'aria-label': 'Excluir ' + desc }))));
+  }
+
+  function regCalculadora() {
+    const p = periodoSel();
+    const col = [['c-nome', 'Bebida'], ['c-val', 'Volume ou massa por unidade'], ['c-abv', 'Teor (% vol.)'], ['c-qtd', 'Quantidade'], ['c-freq', 'Frequência'], ['c-res', 'Etanol'], ['c-ac', 'Ações']];
+    trocar($('r-calculadora'), h('section', { class: 'bloco pilha', 'aria-labelledby': 'calc-t' },
+      h('h2', { id: 'calc-t' }, 'Calculadora de consumo'),
+      E.periodos.length > 1
+        ? campo('sel-periodo', 'Período das bebidas e dos resultados', E, 'periodoSel', { regioes: ['calculadora', 'historico'], opcoes: E.periodos.map((x, i) => [x.id, R.nomePeriodo(x, i) + (x.emCurso ? ' (em curso)' : '')]) })
+        : null,
+      p.tipo === 'abstinencia' && h('div', { class: 'faixa info' }, P('Este período é de abstinência (0 g). As bebidas abaixo não entram na soma.')),
+      blocoBusca(),
+      ajuda('calc', 'busca', 'como registrar uma bebida',
+        'Os valores do catálogo são estimativas, não dados do paciente. Confirme o volume e o teor.',
+        'Quantidade é o número de unidades em cada ocorrência. Ocorrências é quantas vezes isso se repete na base escolhida. Duas ocorrências podem ser no mesmo dia.',
+        'Exemplo: 2 latas de 350 mL a 5%, 3 vezes por semana. Resultado: 27,615 g por ocorrência e 82,845 g por semana.',
+        'Uma ocorrência por quinzena equivale a uma a cada 14 dias. Duas vezes por mês é diferente, porque o mês médio tem 30,436875 dias.',
+        'Para massa ou doses, a ferramenta não aplica o teor nem a densidade.',
+        'Campo vazio significa dado desconhecido. Digite 0 só se o valor for zero.'),
+      p.registros.length
+        ? h('table', { class: 'registros', role: 'table' }, h('caption', null, 'Bebidas do período: ' + R.nomePeriodo(p, E.periodos.indexOf(p))),
+          h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' }, col.map(([c, t]) => h('th', { class: c, scope: 'col', role: 'columnheader' }, t)))),
+          h('tbody', { role: 'rowgroup' }, p.registros.map((b, i) => linhaRegistro(b, i, p))))
+        : P('Nenhuma bebida registrada neste período.'),
+      h('fieldset', null, h('legend', null, 'Padrão de consumo no período (opcional)'), h('div', { class: 'grade' },
+        campo('dias-dist', 'Dias distintos com consumo', p, 'diasDistintos', { dica: 'Na base das contagens', val: () => { const x = D.ind.porDiaConsumo; return { erro: x.estado === 'invalido' ? x.motivo : '' }; } }),
+        campo('eps-dist', 'Episódios distintos', p, 'epsDistintos', { dica: 'Na base das contagens', val: () => { const x = D.ind.porEpisodio; return { erro: x.estado === 'invalido' ? x.motivo : '' }; } }),
+        campo('base-dist', 'Base das contagens', p, 'baseDistintos', { opcoes: BASES.filter(b => b[0] !== 'intervalo') }),
+        campo('regular', 'Consumo na maioria das semanas', p, 'regular', { opcoes: SN })))));
+  }
+
+  /* ---------- Painel ---------- */
+  let painelAberto = null;   // null = padrão conforme a largura
+  const aberto = () => painelAberto ?? !estreita;
+  function renderPainelAberto() {
+    $('pn-corpo').hidden = !aberto();
+    $('bt-painel').setAttribute('aria-expanded', String(aberto()));
+    $('bt-painel').textContent = aberto() ? 'Recolher' : 'Expandir';
+  }
+  const IND = [['dia', 'Massa por dia corrido'], ['semana', 'Massa por semana'], ['episodio', 'Média por episódio'], ['classificacoes', 'Comparações com diretrizes'], ['diaConsumo', 'Média por dia de consumo'], ['mes', 'Massa por mês'], ['ano', 'Estimativa anualizada'], ['doses', 'Doses por semana'], ['cumulativa', 'Exposição cumulativa']];
+  function kpis() {
+    const g = D.ind, c = E.casas, ref = DOSES.find(x => x.id === E.doseInd);
+    const est = s => s === 'parcial' ? 'Subtotal conhecido, não é o total. ' : '';
+    const kpi = (rot, v, un, sub, casas = c) => h('div', { class: 'kpi' }, h('dt', null, rot),
+      h('dd', { class: 'v' + (v === null || v === undefined ? ' desc' : '') }, v === null || v === undefined ? 'Desconhecido' : M.fmt(v, casas) + ' ' + un), h('dd', { class: 'dica' }, sub));
+    const def = {
+      dia: () => kpi('Por dia corrido', g.dia, 'g', est(g.ag.estado) + 'Divisor: todos os dias do intervalo.'),
+      semana: () => kpi('Por semana', g.semana, 'g', est(g.ag.estado) + 'Média de 7 dias.'),
+      episodio: () => kpi('Média por episódio', g.porEpisodio.valor, 'g', g.porEpisodio.valor == null ? g.porEpisodio.motivo : est(g.porEpisodio.estado) + `Divisor: ${M.fmtLongo(g.porEpisodio.n)} episódio(s) a cada ${M.fmtLongo(g.porEpisodio.dias)} dia(s).`),
+      diaConsumo: () => kpi('Média por dia de consumo', g.porDiaConsumo.valor, 'g', g.porDiaConsumo.valor == null ? g.porDiaConsumo.motivo : est(g.porDiaConsumo.estado) + `Divisor: ${M.fmtLongo(g.porDiaConsumo.n)} dia(s) com consumo a cada ${M.fmtLongo(g.porDiaConsumo.dias)} dia(s).`),
+      mes: () => kpi('Por mês', g.mes, 'g', est(g.ag.estado) + 'Mês médio de 30,436875 dias.'),
+      ano: () => kpi('Estimativa anualizada', g.ano, 'g', est(g.ag.estado) + 'Ano de 365,2425 dias. Não é o total histórico.'),
+      doses: () => kpi('Doses por semana', ref && g.semana !== null ? g.semana / ref.g : null, 'doses', ref ? est(g.ag.estado) + ref.nome : 'Selecione a referência da dose em "Personalizar".'),
+      cumulativa: () => kpi('Exposição cumulativa', D.hist.kg, 'kg', D.hist.kg === null ? 'Faltam períodos com tempo e consumo conhecidos.' : est(D.hist.estado) + `Todos os períodos conhecidos: ${M.fmt(D.hist.dias, 0)} dias.`, Math.max(c, 1))
+    };
+    return IND.filter(([k]) => E.indicadores.includes(k) && def[k]).map(([k]) => def[k]());
+  }
+  function painelClassif() {
+    if (!E.indicadores.includes('classificacoes')) return null;
+    const concl = ['atingido', 'nao_atingido', 'faixa'];
+    const vis = D.regras.map(r => ({ regra: r.regra, res: r.res.filter(x => concl.includes(x.estado)) })).filter(r => r.res.length);
+    const ind = D.regras.filter(r => r.res.some(x => x.estado === 'indeterminado')).length;
+    const falta = [!E.paciente.sexo && 'sexo biológico', M.lerNumero(E.paciente.idade, { max: 130 }).valor === null && 'idade'].filter(Boolean);
+    return h('section', null, h('h3', null, 'Comparações com diretrizes'),
+      vis.length ? h('ul', { class: 'lista' }, vis.map(r => h('li', null, h('strong', null, `${r.regra.inst}: ${r.regra.titulo}`),
+        r.res.map(x => h('div', { class: 'dica' }, (x.rotulo ? x.rotulo + ': ' : '') + R.ESTADO_REGRA[x.estado] + (x.estado === 'faixa' ? '. ' + x.motivo : ''))))))
+        : P('Ainda não há resultado conclusivo.'),
+      ind ? h('p', { class: 'dica' }, `Regras com resultado indeterminado: ${ind}. ` + (falta.length ? `Informe ${falta.join(' e ')} em Dados clínicos. ` : '') + 'Os motivos estão no módulo Comparação com diretrizes.') : null);
+  }
+  function painel() {
+    trocar($('painel'),
+      h('div', { class: 'pn-topo' },
+        vivo('pn-res', () => [h('h2', { class: 'oculto' }, 'Resultados'), h('div', null, D.ind.semana === null ? 'Semana: desconhecido' : `${D.ind.ag.estado === 'parcial' ? 'Subtotal semanal' : 'Semana'}: ${M.fmt(D.ind.semana, E.casas)} g`),
+          criticos().length ? etq('Alertas críticos: ' + criticos().length, 'critico') : null], { class: 'res' }),
+        botao('', () => { painelAberto = !aberto(); renderPainelAberto(); }, { id: 'bt-painel', 'aria-controls': 'pn-corpo' })),
+      h('div', { class: 'pn-corpo', id: 'pn-corpo' },
+        vivo('pn-per', () => P('Período: ' + R.nomePeriodo(D.periodo, E.periodos.indexOf(D.periodo)) + '. Valores estimados.')),
+        h('dl', { class: 'pilha', id: 'pn-kpi' }),
+        vivo('pn-alertas', () => [h('h3', null, 'Alertas'), D.alertas.length ? h('ul', { class: 'lista' }, D.alertas.map(blocoAlerta)) : P('Nenhum alerta com os dados informados. Isso não indica ausência de risco.')]),
+        vivo('pn-class', painelClassif),
+        detalhes('pers', 'Personalizar', [
+          P('Alertas não podem ser ocultados.'),
+          h('fieldset', null, h('legend', null, 'Indicadores visíveis'), IND.map(([k, t]) => marca('ind-' + k, t, E.indicadores.includes(k), v => mudar(() => { E.indicadores = v ? [...E.indicadores, k] : E.indicadores.filter(x => x !== k); })))),
+          campo('dose-ind', 'Referência da dose', E, 'doseInd', { opcoes: opDoses() }),
+          h('div', { class: 'campo' }, h('label', { for: 'casas' }, 'Casas decimais'), h('select', { id: 'casas', onchange: e => mudar(() => { E.casas = +e.target.value; }) }, [0, 1, 2].map(v => h('option', { value: String(v), selected: E.casas === v }, String(v))))),
+          marca('graficos', 'Mostrar gráficos', E.graficos, v => mudar(() => { E.graficos = v; }))])));
+    vivos.set('pn-kpi', kpis);
+    trocar($('pn-kpi'), kpis());
+    renderPainelAberto();
+  }
+
+  /* ---------- Gráficos (SVG nativo, com tabela equivalente) ---------- */
+  const largura = () => Math.max(240, ($('r-modulos').clientWidth || 600) - 48);
+  function grafComposicao() {
+    const it = D.ind.ag.itens.filter(i => i.c.estado === 'valido');
+    if (!it.length || D.ind.ag.abstinencia) return null;
+    const w = largura(), max = Math.max(...it.map(i => i.c.taxaDia * 7)), passo = 52, rot = 88;
+    const curto = t => { const n = Math.floor(w / 9); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+    return h('svg', { viewBox: `0 0 ${w} ${it.length * passo}`, role: 'img', 'aria-label': 'Barras: gramas de etanol por semana, por bebida. Os valores estão na tabela a seguir.' },
+      it.map(({ r, c }, i) => {
+        const g = c.taxaDia * 7, bw = max > 0 ? (w - rot) * g / max : 0, y = i * passo;
+        return h('g', null, h('title', null, `${r.nome || 'Bebida sem nome'}: ${M.fmt(g, E.casas)} g por semana`),
+          h('text', { x: 0, y: y + 16, 'font-size': 14 }, curto(`${i + 1}. ${r.nome || 'Bebida sem nome'}`)),
+          h('rect', { x: 0, y: y + 24, width: Math.max(bw, 0), height: 16, rx: Math.min(4, bw / 2), fill: 'var(--graf)' }),
+          h('text', { x: bw + 8, y: y + 37, 'font-size': 14 }, M.fmt(g, E.casas) + ' g'));
+      }));
+  }
+  function tabComposicao() {
+    const ag = D.ind.ag;
+    if (ag.abstinencia) return P('Período de abstinência: 0 g.');
+    if (!ag.itens.length) return P('Nenhuma bebida registrada.');
+    return h('table', { class: 'empilha' }, h('caption', null, 'Etanol por semana, por bebida'),
+      h('thead', null, h('tr', null, ['Bebida', 'Frequência', 'Por ocorrência (g)', 'Por semana (g)'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', null, ag.itens.map(({ r, c }, i) => h('tr', null, h('th', { scope: 'row' }, `${i + 1}. ${R.descBebida(r)}`), h('td', null, R.descFreq(r)),
+        h('td', null, 'Por ocorrência: ' + M.fmt(c.massa, E.casas) + (c.massa === null ? '' : ' g')), h('td', null, 'Por semana: ' + (c.taxaDia === null ? 'desconhecido, fora da soma' : M.fmt(c.taxaDia * 7, E.casas) + ' g'))))));
+  }
+  function grafHistorico() {
+    const dat = D.hist.datados;
+    if (!dat.length) return null;
+    const w = largura(), ini = Math.min(...dat.map(d => d.t.ini)), fim = Math.max(...dat.map(d => d.t.fim)), x = t => (t - ini) / (fim - ini) * w;
+    const faixas = [], alt = 40;
+    const seg = dat.map(d => { let k = faixas.findIndex(f => f <= d.t.ini); if (k < 0) k = faixas.push(0) - 1; faixas[k] = d.t.fim; return { d, k }; });
+    const H = faixas.length * alt + 24;
+    const bloco = (a, b, k, props, rot, titulo, cor) => {
+      const bw = Math.max(x(b) - x(a) - 2, 1);
+      return h('g', null, h('title', null, titulo), h('rect', { x: x(a) + 1, y: k * alt + 2, width: bw, height: 30, rx: Math.min(4, bw / 2), ...props }),
+        bw > 8 * rot.length + 6 && h('text', { x: x(a) + 1 + bw / 2, y: k * alt + 22, 'text-anchor': 'middle', 'font-size': 14, style: `fill:${cor}` }, rot));
+    };
+    return [h('svg', { viewBox: `0 0 ${w} ${H}`, role: 'img', 'aria-label': 'Linha do tempo dos períodos com datas. Os dados estão na tabela a seguir.' },
+      seg.map(({ d, k }) => {
+        const n = E.periodos.indexOf(d.p) + 1, abst = d.p.tipo === 'abstinencia', desc = d.ag.taxaDia === null;
+        return bloco(d.t.ini, d.t.fim, k, abst ? { fill: 'var(--graf-vazio)', stroke: 'var(--texto)', 'stroke-width': 2 } : desc ? { fill: 'var(--graf-vazio)', stroke: 'var(--borda)', 'stroke-width': 2, 'stroke-dasharray': '6 4' } : { fill: 'var(--graf)' },
+          abst ? `${n}: 0 g` : desc ? `${n}: ?` : String(n), R.nomePeriodo(d.p, n - 1) + ': ' + (abst ? 'abstinência, 0 g' : desc ? 'consumo desconhecido' : 'consumo'), abst || desc ? 'var(--texto)' : 'var(--sup)');
+      }),
+      D.hist.lacunas.map(l => bloco(l.ini, l.fim, 0, { fill: 'none', stroke: 'var(--borda)', 'stroke-width': 2, 'stroke-dasharray': '2 5' }, '?', `Lacuna: consumo desconhecido, ${l.dias} dias`, 'var(--texto)')),
+      h('text', { x: 0, y: H - 4, 'font-size': 13 }, M.fmtData(ini)), h('text', { x: w, y: H - 4, 'font-size': 13, 'text-anchor': 'end' }, M.fmtData(fim))),
+    h('p', { class: 'dica' }, 'Legenda: preenchido com número, consumo conhecido; contorno contínuo e "0 g", abstinência; contorno tracejado e "?", consumo desconhecido ou lacuna. A altura não representa a quantidade.')];
+  }
+
+  /* ---------- Módulos ---------- */
+  const st = (estado, resumo) => [estado, resumo];
+  const preenchido = v => String(v).trim() !== '';
+  function stCampos(vals, resumo) { const n = vals.filter(preenchido).length; return st(!n ? 'nao' : n === vals.length ? 'completo' : 'parcial', resumo || `Campos preenchidos: ${n} de ${vals.length}.`); }
+
+  function campoRef(pre, regioes) {
+    return h('fieldset', null, h('legend', null, 'Referência temporal'), h('div', { class: 'grade' },
+      campo(pre + '-rd', 'Data de referência', E.ref, 'data', { modo: 'text', regioes, dica: 'DD/MM/AAAA', val: () => { const d = M.lerData(E.ref.data); return { erro: d.estado !== 'valido' || d.precisao !== 'dia' ? 'Use a data completa: DD/MM/AAAA.' : '' }; } }),
+      campo(pre + '-rh', 'Hora de referência', E.ref, 'hora', { modo: 'text', regioes, dica: 'HH:MM', val: () => ({ erro: M.lerHora(E.ref.hora).estado !== 'valido' ? 'Use HH:MM.' : '' }) })),
+    botao('Usar data e hora atuais', () => mudar(() => Object.assign(E.ref, Estado.agora()), 'historico', 'abst'), { id: pre + '-agora' }));
+  }
+
+  function corpoClinicos() {
+    const p = E.paciente, sn = (k, t) => campo('pac-' + k, t, p, k, { opcoes: SN });
+    return [P('Todos os campos são opcionais. Não informe nome, documento ou outro dado de identificação.'),
+      h('div', { class: 'grade' },
+        campo('pac-sexo', 'Sexo biológico', p, 'sexo', { opcoes: [['', 'Não informado'], ['F', 'Feminino'], ['M', 'Masculino']] }),
+        campo('pac-idade', 'Idade (anos)', p, 'idade', { val: () => errNum(M.lerNumero(p.idade, { max: 130 })) }),
+        campo('pac-peso', 'Peso (kg)', p, 'peso', { dica: 'Só para registro. Não entra no cálculo.', val: () => { const n = M.lerNumero(p.peso, { positivo: true }); return errNum(n, n.valor > 350 ? 'valor incomum. Confirme.' : ''); } }),
+        campo('pac-gest', 'Gestação e lactação', p, 'gest', { opcoes: [['', 'Não informado'], ['nao', 'Nenhuma das situações'], ['gestante', 'Gestante'], ['planeja', 'Planeja gestação'], ['lactante', 'Lactante']], val: () => ({ aviso: p.sexo === 'M' && p.gest && p.gest !== 'nao' ? 'confira o sexo biológico e a gestação ou lactação.' : '' }) }),
+        sn('hepato', 'Hepatopatia'), sn('pancreat', 'Pancreatite'), sn('med', 'Medicamentos com interação'), sn('dep', 'Histórico de dependência de álcool')),
+      ajuda('clin', 'pac-sexo', 'por que informar estes dados', 'Algumas regras dependem de sexo, idade, gestação ou comorbidades. Se faltar um dado, o resultado é indeterminado. A ferramenta não supõe valores.')];
+  }
+
+  function corpoEpisodios() {
+    return [P('Descreva ocasiões reais. Estas bebidas não entram na média do período. A ferramenta não deduz simultaneidade a partir da média semanal.'),
+      E.episodios.map((e, i) => {
+        const re = ['episodios'], calc = () => M.calcEpisodio(e, DOSES);
+        return h('section', { class: 'cartao', 'aria-labelledby': 'ep-t-' + e.id }, h('h3', { id: 'ep-t-' + e.id }, 'Episódio ' + (i + 1)),
+          h('div', { class: 'grade' },
+            campo('ep-tipo-' + e.id, 'Tipo', e, 'tipo', { opcoes: [['habitual', 'Habitual'], ['maximo', 'Máximo']] }),
+            campo('ep-h-' + e.id, 'Duração (horas)', e, 'horas', { val: () => errNum(calc().horas) }),
+            campo('ep-f-' + e.id, 'Frequência relatada', e, 'freq', { modo: 'text', dica: 'Texto livre. Não entra no cálculo.' }),
+            campo('ep-q-' + e.id, 'Quando ocorreu', e, 'quando', { opcoes: [['', 'Não informado'], ['30d', 'Nos últimos 30 dias'], ['atual', 'No período atual, há mais de 30 dias'], ['antigo', 'Antes do período atual']] }),
+            campo('ep-d-' + e.id, 'Relação com o dia civil', e, 'dia', { opcoes: [['', 'Não informada'], ['todo', 'Todo o consumo de um único dia'], ['parte', 'Parte do consumo de um único dia'], ['varios', 'Passou de um dia para outro']] }),
+            campo('ep-v-' + e.id, 'Doses relatadas (definição do Vigitel)', e, 'dosesRelatadas', { dica: '1 lata de cerveja, 1 taça de vinho ou 1 dose de destilado', val: () => errNum(calc().doses) })),
+          e.componentes.map((b, k) => {
+            const c = camposMassa(b, re);
+            return h('fieldset', null, h('legend', null, `Bebida ${k + 1} do episódio ${i + 1}`), h('div', { class: 'grade' }, c.nome, h('div', { class: 'pilha' }, c.valor), c.abv, c.qtd),
+              h('div', { class: 'linha' }, vivo('epb-' + b.id, () => { const m = M.massaBebida(b, DOSES); return P(m.massa === null ? 'Massa desconhecida.' : M.fmt(m.massa, E.casas) + ' g de etanol. Origem: ' + b.origem + '.'); }),
+                botao('Excluir bebida', () => { mudar(() => e.componentes.splice(e.componentes.indexOf(b), 1), ...re); $('ep-add-' + e.id).focus(); }, { class: 'perigo', id: 'epx-' + b.id, 'aria-label': `Excluir bebida ${k + 1} do episódio ${i + 1}` })));
+          }),
+          h('div', { class: 'campo' }, h('label', { for: 'ep-add-' + e.id }, 'Adicionar bebida ao episódio'),
+            h('select', { id: 'ep-add-' + e.id, onchange: ev => {
+              const v = ev.target.value; if (!v) return;
+              const reg = E.periodos.flatMap(p => p.registros).find(r => r.id === v), cat = CATALOGO.find(k => k.id === v);
+              const b = reg ? Estado.duplicar(reg) : cat ? Estado.doCatalogo(cat) : Estado.bebida();
+              mudar(() => e.componentes.push(b), ...re); $((b.nome ? 'qtd-' : 'nome-') + b.id).focus();
+            } }, h('option', { value: '' }, 'Selecione'), h('option', { value: 'pers' }, 'Bebida personalizada'),
+              periodoSel().registros.length ? h('optgroup', { label: 'Copiar do período selecionado' }, periodoSel().registros.map(r => h('option', { value: r.id }, R.descBebida(r)))) : null,
+              h('optgroup', { label: 'Catálogo (estimativas)' }, CATALOGO.map(k => h('option', { value: k.id }, k.nome))))),
+          vivo('ept-' + e.id, () => { const c = calc(); return h('p', null, h('strong', null, (c.estado === 'parcial' ? 'Subtotal conhecido: ' : 'Total do episódio: ') + (c.massa === null ? 'desconhecido' : M.fmt(c.massa, E.casas) + ' g'))); }),
+          h('div', null, botao('Excluir episódio', () => { mudar(() => E.episodios.splice(E.episodios.indexOf(e), 1), ...re); $('ep-novo').focus(); avisar('Episódio excluído.'); }, { class: 'perigo', id: 'ep-x-' + e.id, 'aria-label': 'Excluir episódio ' + (i + 1) })));
+      }),
+      h('div', null, botao('Adicionar episódio', () => { const e = Estado.episodio(); mudar(() => E.episodios.push(e), 'episodios'); $('ep-tipo-' + e.id).focus(); }, { class: 'prim', id: 'ep-novo' })),
+      ajuda('ep', 'ep-novo', 'duração e dia civil', 'Cada regra usa uma janela própria: horas, ocasião ou dia. Sem a janela correta, o resultado é indeterminado.', 'Exemplo: 70 g em 2 horas permite a comparação com um critério de 2 horas. 70 g em 6 horas não permite.')];
+  }
+
+  function corpoHistorico() {
+    const re = ['historico', 'calculadora'];
+    return [campoRef('hi', ['abst']),
+      E.periodos.map((p, i) => h('section', { class: 'cartao' + (p.id === E.periodoSel ? ' sel' : ''), 'aria-labelledby': 'pe-t-' + p.id },
+        h('h3', { id: 'pe-t-' + p.id }, `Período ${i + 1} `, p.id === E.periodoSel && etq('Selecionado')),
+        h('div', { class: 'grade' },
+          campo('pe-n-' + p.id, 'Nome do período', p, 'nome', { modo: 'text', regioes: ['calculadora'] }),
+          campo('pe-t2-' + p.id, 'Tipo', p, 'tipo', { regioes: re, opcoes: [['consumo', 'Consumo'], ['abstinencia', 'Abstinência (0 g)']] }),
+          campo('pe-m-' + p.id, 'Como informar o tempo', p, 'tempo', { regioes: ['historico'], opcoes: [['', 'Não informado'], ['datas', 'Datas'], ['duracao', 'Duração estimada']] }),
+          p.tempo === 'datas' && campo('pe-i-' + p.id, 'Início (incluído)', p, 'inicio', { modo: 'text', dica: 'DD/MM/AAAA, MM/AAAA ou AAAA', val: () => { const t = M.tempoPeriodo(p, E.ref); return { erro: t.estado === 'invalido' ? t.erro : '', aviso: t.estado === 'valido' && t.precisao !== 'dia' ? `precisão de ${t.precisao}. Os limites são aproximados.` : '' }; } }),
+          p.tempo === 'datas' && !p.emCurso && campo('pe-f-' + p.id, 'Fim (não incluído)', p, 'fim', { modo: 'text', dica: 'DD/MM/AAAA, MM/AAAA ou AAAA' }),
+          p.tempo === 'duracao' && campo('pe-d-' + p.id, 'Duração', p, 'duracao', { val: () => errNum(M.lerNumero(p.duracao, { positivo: true })) }),
+          p.tempo === 'duracao' && campo('pe-u-' + p.id, 'Unidade da duração', p, 'unDuracao', { opcoes: [['dias', 'dias'], ['meses', 'meses'], ['anos', 'anos']] })),
+        marca('pe-c-' + p.id, 'Período em curso na data de referência', p.emCurso, v => mudar(() => { p.emCurso = v; }, ...re)),
+        h('div', { class: 'linha' },
+          p.id !== E.periodoSel && botao('Selecionar para editar bebidas', () => { mudar(() => { E.periodoSel = p.id; }, ...re); $('sel-periodo').focus(); }, { id: 'pe-s-' + p.id }),
+          E.periodos.length > 1 && botao('Excluir período', () => dialogo('Excluir este período?', P(`${R.nomePeriodo(p, i)} tem ${p.registros.length} bebida(s). O período e suas bebidas serão excluídos.`),
+            [['Cancelar', null], ['Excluir período', () => { mudar(() => { E.periodos.splice(E.periodos.indexOf(p), 1); if (E.periodoSel === p.id) E.periodoSel = E.periodos[0].id; }, ...re); $('pe-novo').focus(); }, 'perigo']]), { class: 'perigo', id: 'pe-x-' + p.id, 'aria-label': 'Excluir período ' + (i + 1) })))),
+      h('div', null, botao('Adicionar período', () => { const p = Estado.periodo(); mudar(() => E.periodos.push(p), ...re); $('pe-n-' + p.id).focus(); }, { class: 'prim', id: 'pe-novo' })),
+      marca('sem-sob', 'Confirmo que os períodos com duração estimada não se sobrepõem a outros períodos.', E.semSobreposicao, v => mudar(() => { E.semSobreposicao = v; })),
+      vivo('hi-res', () => [
+        D.hist.conflitos.map(c => h('div', { class: 'faixa atencao' }, h('strong', null, `Sobreposição: ${R.nomePeriodo(c.a, E.periodos.indexOf(c.a))} e ${R.nomePeriodo(c.b, E.periodos.indexOf(c.b))}.`),
+          P('Os dois períodos estão fora da soma. Corrija as datas.'),
+          c.ajustavel && botao('Encerrar o primeiro período no início do segundo', () => mudar(() => { c.a.emCurso = false; c.a.fim = c.b.inicio; }, ...re), { id: 'aj-' + c.a.id + c.b.id }))),
+        D.hist.naoVerificavel && h('div', { class: 'faixa info' }, P('Há duração sem datas. Para calcular a exposição cumulativa, confirme que os períodos não se sobrepõem.')),
+        E.graficos && grafHistorico(), tabHistorico(),
+        h('p', null, h('strong', null, D.hist.kg === null ? 'Exposição cumulativa: desconhecida' : `${D.hist.estado === 'valido' ? 'Exposição cumulativa estimada' : 'Exposição cumulativa, subtotal conhecido'}: ${M.fmt(D.hist.kg, Math.max(E.casas, 1))} kg em ${M.fmt(D.hist.dias, 0)} dias`))], { class: 'pilha' }),
+      ajuda('hist', 'pe-novo', 'datas, lacunas e sobreposição', 'O início é incluído e o fim não é. Se um período termina em 2018 e o próximo começa em 2018, eles são contíguos.', 'Uma lacuna significa consumo desconhecido, não zero. Para registrar zero, crie um período de abstinência.', 'Se não souber a data exata, informe o mês, o ano ou a duração.')];
+  }
+  function tabHistorico() {
+    return h('table', { class: 'empilha' }, h('caption', null, 'Períodos e lacunas'),
+      h('thead', null, h('tr', null, ['Período', 'Estado', 'Tempo', 'Exposição'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', null, D.hist.itens.map((i, k) => h('tr', null, h('th', { scope: 'row' }, `${k + 1}. ${R.nomePeriodo(i.p, k)}`),
+        h('td', null, i.p.tipo === 'abstinencia' ? 'Abstinência: 0 g' : i.ag.taxaDia === null ? 'Consumo desconhecido' : `Consumo: ${M.fmt(i.ag.taxaDia, E.casas)} g/dia${i.ag.estado === 'parcial' ? ' (subtotal)' : ''}`),
+        h('td', null, R.descTempo(i.t, i.p)), h('td', null, i.incluido ? M.fmt(i.kg, Math.max(E.casas, 1)) + ' kg' : 'Fora da soma. ' + R.motivoExclusao(i, D.hist)))),
+      D.hist.lacunas.map(l => h('tr', null, h('th', { scope: 'row' }, 'Lacuna'), h('td', null, 'Consumo desconhecido'), h('td', null, `de ${M.fmtData(l.ini)} a ${M.fmtData(l.fim)}, ${l.dias} dias`), h('td', null, 'Desconhecida')))));
+  }
+
+  function barraRegra(x, r) {
+    if (x.valor === undefined || x.limite === undefined || !x.limite) return null;
+    const max = Math.max(x.limite * 2, x.valor), b = h('div', { class: 'barra-regra', 'aria-hidden': 'true' }, h('i', null), h('b', null));
+    b.children[0].style.width = x.valor / max * 100 + '%'; b.children[1].style.left = x.limite / max * 100 + '%';
+    return [b, h('div', { class: 'dica' }, `A marca vertical indica o critério: ${M.fmtLongo(x.limite)} ${r.unidade}. Janela: ${r.janelaTxt}.`)];
+  }
+  function tabDiretrizes() {
+    const L = D.regras.filter(r => (!E.filtroInst || r.regra.inst === E.filtroInst) && (!E.filtroEstado || r.res.some(x => x.estado === E.filtroEstado)));
+    if (!L.length) return P('Nenhuma regra corresponde aos filtros. Os alertas continuam visíveis.');
+    return h('table', { class: 'empilha' }, h('caption', null, 'Regras independentes. Elas não são equivalentes entre si.'),
+      h('thead', null, h('tr', null, ['Instituição e regra', 'Resultado', 'Critério e fonte'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', null, L.map(({ regra: r, res }) => h('tr', null,
+        h('th', { scope: 'row' }, r.inst, h('div', null, r.titulo)),
+        h('td', null, res.map(x => h('div', null, R.descResultado(r, x, E.casas), barraRegra(x, r)))),
+        h('td', null, detalhes('rg-' + r.id, 'Ver critério e fonte', [P(r.criterio),
+          P(`População: ${r.populacao}. Janela: ${r.janelaTxt}. Unidade: ${r.unidade}.`), P('Limitações: ' + r.limitacoes),
+          P(`Versão: ${r.versao}. Ano: ${r.ano}. Consulta: ${CONSULTA}.`), P('Fonte: ', link(r.url, r.pub))]))))));
+  }
+  function corpoDiretrizes() {
+    const inst = [...new Set(REGRAS.map(r => r.inst))];
+    return [P('Siglas: OMS, Organização Mundial da Saúde; NIAAA, National Institute on Alcohol Abuse and Alcoholism (Estados Unidos); CDC, Centers for Disease Control and Prevention (Estados Unidos); CCSA, Canadian Centre on Substance Use and Addiction; NHMRC, National Health and Medical Research Council (Austrália).'),
+      P('"Critério não atingido" não significa consumo seguro.'),
+      h('div', { class: 'grade' },
+        campo('fi-inst', 'Filtrar por instituição', E, 'filtroInst', { opcoes: [['', 'Todas'], ...inst.map(i => [i, i])] }),
+        campo('fi-est', 'Filtrar por resultado', E, 'filtroEstado', { opcoes: [['', 'Todos'], ...Object.entries(R.ESTADO_REGRA)] })),
+      vivo('dir-tab', tabDiretrizes)];
+  }
+
+  function corpoInstrumento(inst) {
+    const resp = E.respostas[inst.chave], pt = M.pontuar(inst, resp);
+    const afetados = INSTRUMENTOS.filter(i => i.chave === inst.chave).map(i => i.id);
+    return [P(inst.finalidade),
+      inst.semTexto && h('div', { class: 'faixa info' }, h('strong', null, 'O texto dos itens não está incluído.'), P(inst.licenca + ' Use uma versão autorizada e registre as respostas pelo número do item.')),
+      inst.id === 'ciwa' && h('div', { class: 'faixa atencao' }, h('strong', null, 'Tradução não validada.'), P('O responsável pelo produto aceitou usar esta tradução. A soma entra no texto com este aviso, sem classificação.')),
+      inst.exigeComunicacao && campo('comunic', 'O paciente responde de forma confiável?', E, 'comunicacao', { opcoes: SN, dica: 'O total só aparece se a resposta for "Sim".' }),
+      inst.itens.map(it => {
+        if (pt.saltados.includes(it.id)) return h('p', { class: 'dica' }, `Pergunta ${it.n}: dispensada pela regra oficial de salto.`);
+        const nome = `${inst.id}-${it.id}`;
+        const grava = v => mudar(() => { if (v === null) delete resp[it.id]; else resp[it.id] = v; }, ...afetados);
+        return h('fieldset', { class: 'questao' }, h('legend', null, h('span', { class: 'num-q' }, it.n + '. '), it.texto),
+          it.op.map(([v, t]) => h('label', { class: 'opcao', for: `${nome}-${v}` }, h('input', { type: 'radio', id: `${nome}-${v}`, name: nome, checked: resp[it.id] === v, onchange: () => grava(v) }), h('span', null, `(${v}) ${t}`))),
+          resp[it.id] !== undefined && botao('Limpar resposta', () => { grava(null); $(`${nome}-${it.op[0][0]}`).focus(); }, { id: nome + '-limpar', 'aria-label': 'Limpar resposta ' + it.n }));
+      }),
+      vivo('ir-' + inst.id, () => resInstrumento(inst), { class: 'cartao' }),
+      detalhes('in-' + inst.id, 'Critérios, fonte e limitações', [P('Critérios nas fontes: ' + inst.criterios), P('Limitações: ' + inst.limitacoes), P('Licença: ' + inst.licenca),
+        P(`Versão: ${inst.versao}. Consulta: ${CONSULTA}.`), P('Fonte: ', link(inst.url, inst.fonte))])];
+  }
+  function resInstrumento(inst) {
+    const x = D.instrumentos[inst.id], p = x.pt, nome = inst.contagem ? 'Critérios marcados como presentes' : 'Soma dos itens';
+    return [h('h3', null, 'Resultado'), P(`Itens respondidos: ${p.respondidos} de ${p.total}.` + (p.saltados.length ? ` Itens dispensados pelo salto oficial: ${p.saltados.length}.` : '')),
+      p.omissos.length && p.respondidos ? P('Itens sem resposta: ' + p.omissos.join(', ') + '.') : null,
+      x.bloqueioCom ? P(E.comunicacao === 'nao' ? 'Total não exibido: o paciente não responde de forma confiável.' : 'Total não exibido: confirme se o paciente responde de forma confiável.')
+        : p.estado === 'valido' ? h('p', null, h('strong', null, `${nome}: ${p.soma} de ${inst.max}`), ' (soma aritmética, não é diagnóstico)')
+          : p.estado === 'parcial' ? P(`${inst.contagem ? 'Contagem' : 'Pontuação'} parcial: ${p.soma}. Sem interpretação.`) : P('Ainda sem respostas.'),
+      x.interpretacao ? P('Interpretação: ' + x.interpretacao + '. Não é um diagnóstico.')
+        : p.estado === 'valido' && !x.bloqueioCom ? P('Interpretação indisponível. ' + inst.doc.motivo) : null];
+  }
+  function stInstrumento(inst) {
+    const x = D.instrumentos[inst.id], p = x.pt;
+    if (inst.exigeComunicacao && E.comunicacao === 'nao') return st('indisponivel', 'O paciente não responde de forma confiável.');
+    return st({ vazio: 'nao', parcial: 'parcial', valido: 'completo' }[p.estado], `Respondidos: ${p.respondidos} de ${p.total}.` + (p.estado === 'valido' && !x.bloqueioCom ? ` Soma: ${p.soma}.` : '') + (x.interpretacao ? '' : ' Interpretação indisponível.'));
+  }
+
+  function corpoAbst() {
+    const a = E.abst;
+    return [campoRef('ab', ['historico']),
+      h('div', { class: 'grade' },
+        campo('ab-d', 'Data da última ingestão', a, 'data', { modo: 'text', dica: 'DD/MM/AAAA, MM/AAAA ou AAAA', val: () => ({ erro: D.ultima.estado === 'invalido' || D.ultima.estado === 'parcial' ? D.ultima.erro : '' }) }),
+        campo('ab-h', 'Hora da última ingestão', a, 'hora', { modo: 'text', dica: 'HH:MM. Deixe vazio se não souber.' }),
+        campo('ab-c', 'Convulsão prévia na abstinência', a, 'convulsao', { opcoes: SN }),
+        campo('ab-dt', 'Delirium tremens prévio', a, 'delirium', { opcoes: SN })),
+      vivo('ab-res', () => { const u = R.descUltima(D.ultima, E.casas); return P(h('strong', null, 'Tempo desde a última ingestão: ' + (u || 'desconhecido')), u ? `. Referência: ${E.ref.data} às ${E.ref.hora}. Precisão: ${D.ultima.precisao}.` : ''); }),
+      P('A PAWSS estima o risco futuro de abstinência complicada. A CIWA-Ar avalia a gravidade dos sintomas atuais. São instrumentos independentes.'),
+      ajuda('abst', 'ab-d', 'data sem hora', 'Sem a hora, o resultado é uma faixa de tempo. A ferramenta rejeita datas posteriores à referência.')];
+  }
+
+  /* ---------- Editor e saídas ---------- */
+  const textoEditor = () => E.editor.manual ?? textoAuto;
+  const divergente = () => E.editor.manual !== null && E.editor.base !== textoAuto;
+  function sincronizarEditor() {
+    const t = $('ed-texto');
+    if (t && t.value !== textoEditor()) t.value = textoEditor();
+  }
+  function corpoEditor() {
+    const ed = E.editor;
+    return [
+      h('div', { class: 'grade' }, campo('ed-f', 'Formato', ed, 'formato', { regioes: ['editor'], apos: () => { ed.secoes = [...R.FORMATOS[ed.formato]]; }, opcoes: [['resumido', 'Resumido'], ['padrao', 'Padrão'], ['completo', 'Completo']] })),
+      h('fieldset', null, h('legend', null, 'Conteúdo incluído'), h('div', { class: 'grade' }, R.SECOES.map(([k, t]) => marca('sec-' + k, t, ed.secoes.includes(k), v => mudar(() => { ed.secoes = v ? [...ed.secoes, k] : ed.secoes.filter(x => x !== k); }))))),
+      vivo('ed-av', () => [
+        divergente() && h('div', { class: 'faixa atencao' }, h('strong', null, 'O texto editado está desatualizado.'), P('Os dados ou a seleção mudaram após a edição. Sua edição foi preservada. Revise o texto ou restaure o texto automático.')),
+        E.editor.manual !== null && !divergente() && h('div', { class: 'faixa info' }, P('Texto editado manualmente. As próximas mudanças nos dados não alteram este texto.')),
+        criticos().length && (!ed.secoes.includes('alertas') || E.editor.manual !== null) ? h('div', { class: 'faixa critico' }, h('strong', null, 'Há alertas críticos.'), P('Confirme se eles estão no texto. A seção Alertas foi desmarcada ou o texto foi editado.')) : null], { class: 'pilha' }),
+      h('div', { class: 'campo' }, h('label', { for: 'ed-texto' }, 'Texto para prontuário (editável)'),
+        h('textarea', { id: 'ed-texto', rows: '16', autocomplete: 'off', spellcheck: 'false', oninput: e => { if (ed.manual === null) ed.base = textoAuto; ed.manual = e.target.value; atualizar(); } })),
+      h('div', { class: 'linha' },
+        botao('Copiar', copiar, { class: 'prim', id: 'ed-copiar' }), botao('Baixar TXT (texto)', baixar, { id: 'ed-txt' }), botao('Imprimir ou salvar em PDF', imprimir, { id: 'ed-imp' }),
+        botao('Restaurar texto automático', () => {
+          if (ed.manual === null) return avisar('O texto já é o automático.');
+          dialogo('Descartar a edição manual?', P('O texto editado será substituído pelo texto automático atual.'), [['Cancelar', null], ['Restaurar', () => { mudar(() => { ed.manual = null; ed.base = null; }); avisar('Texto automático restaurado.'); }]]);
+        }, { id: 'ed-rest' })),
+      P('Textos copiados, arquivos e impressões ficam fora da ferramenta. A limpeza da sessão não os apaga.'),
+      h('fieldset', null, h('legend', null, 'Impressão em A4'), h('div', { class: 'grade' },
+        campo('imp-f', 'Fonte', ed, 'fonteImp', { opcoes: [['sans', 'Sem serifa'], ['serif', 'Com serifa'], ['mono', 'Monoespaçada']] }),
+        campo('imp-t', 'Tamanho', ed, 'tamImp', { opcoes: ['10', '11', '12', '14'].map(v => [v, v + ' pt']) }))),
+      detalhes('previa', 'Prévia do conteúdo de saída', vivo('ed-previa', () => h('pre', null, textoEditor()))),
+      ajuda('ed', 'ed-f', 'copiar, salvar e imprimir', 'A saída contém só o texto do editor. Para PDF, escolha "Salvar como PDF" na janela de impressão.', 'Em celulares, o download ou a impressão podem não funcionar em alguns navegadores. Nesse caso, use a cópia.', 'O navegador pode incluir data ou endereço do arquivo na impressão. Desative os cabeçalhos e rodapés na janela de impressão.')];
+  }
+  async function copiar() {
+    const t = textoEditor();
+    try { await navigator.clipboard.writeText(t); avisar('Texto copiado. A cópia fica fora da ferramenta.'); }
+    catch { copiaManual('O navegador não permitiu a cópia automática.'); }
+  }
+  function copiaManual(motivo) {
+    dialogo('Copiar manualmente', [P(motivo + ' O texto abaixo está selecionado. Use o comando de cópia do dispositivo.'),
+      h('label', { for: 'cp-manual' }, 'Texto para copiar'), h('textarea', { id: 'cp-manual', rows: '10', readonly: true, value: textoEditor() })], [['Fechar', null]]);
+    $('cp-manual').focus(); $('cp-manual').select();
+  }
+  function baixar() {
+    try {
+      const url = URL.createObjectURL(new Blob(['﻿' + textoEditor().replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }));
+      const a = h('a', { href: url, download: 'consumo-alcool.txt' });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      avisar('Download solicitado. Se o arquivo não aparecer, use Copiar.');
+    } catch { copiaManual('O navegador não permitiu o download.'); }
+  }
+  function prepararImpressao() {
+    const el = $('impressao'), ed = E.editor;
+    el.style.fontFamily = { sans: 'system-ui,-apple-system,"Segoe UI",Arial,sans-serif', serif: 'Georgia,"Times New Roman",serif', mono: 'ui-monospace,Menlo,Consolas,monospace' }[ed.fonteImp];
+    el.style.fontSize = ed.tamImp + 'pt';
+    el.replaceChildren(...textoEditor().split('\n').map(l => h('p', { class: l.length > 3 && l === l.toUpperCase() && /[A-ZÀ-Ú]/.test(l) ? 'tit' : null }, l)));
+  }
+  function imprimir() {
+    prepararImpressao();
+    try { window.print(); } catch { copiaManual('O navegador não permitiu a impressão.'); }
+  }
+  addEventListener('beforeprint', prepararImpressao);
+  addEventListener('afterprint', () => $('impressao').replaceChildren());
+
+  /* ---------- Referências e manual ---------- */
+  function corpoReferencias() {
+    const item = (t, v, pub, url, ok, motivo) => h('li', null, h('strong', null, t), P(`Versão: ${v}. Documentação: ${ok ? 'fonte registrada' : 'incompleta. ' + motivo}`), P('Fonte: ', link(url, pub)));
+    return [P(`Fontes consultadas em ${CONSULTA}. Os critérios podem ser lidos sem internet. Um link só abre quando você o seleciona.`),
+      h('h3', null, 'Definições de dose'), h('ul', { class: 'lista' }, DOSES.map(d => h('li', null, h('strong', null, d.nome), P(link(d.url, d.fonte))))),
+      h('h3', null, 'Diretrizes'), h('ul', { class: 'lista' }, REGRAS.map(r => item(`${r.inst}: ${r.titulo}`, r.versao, r.pub, r.url, r.doc.ok, r.doc.motivo))),
+      h('h3', null, 'Instrumentos'), h('ul', { class: 'lista' }, INSTRUMENTOS.map(i => item(i.nome, i.versao, i.fonte, i.url, i.doc.ok, i.doc.motivo))),
+      h('h3', null, 'Catálogo'), P('Os volumes e teores são estimativas iniciais, sem fonte clínica. Confirme cada valor. Coquetéis variam conforme a receita.')];
+  }
+  function corpoManual() {
+    const sec = (t, ...p) => [h('h3', null, t), p.map(x => P(x))];
+    return [
+      sec('Finalidade', 'Esta ferramenta apoia a anamnese. Ela não substitui a avaliação médica. Ela não estima alcoolemia, não recomenda doses de medicamentos e não avalia aptidão para dirigir.', 'Uso não comercial. Não venda esta ferramenta. As fontes do AUDIT proíbem a venda e o uso comercial.'),
+      sec('Uso rápido', '1. Selecione uma bebida. 2. Confirme o volume e o teor. 3. Informe a quantidade e a frequência. 4. Consulte os resultados. 5. Revise e copie o texto.'),
+      sec('Modos', 'Os quatro modos usam os mesmos dados. Trocar de modo muda só os módulos visíveis. O modo Completo mostra todos os módulos.'),
+      sec('Vazio, zero e inválido', 'Vazio é desconhecido. Zero é um valor informado. Um valor inválido não entra na soma. Se houver pendências, o resultado é um subtotal.'),
+      sec('Números', 'Use vírgula ou ponto como separador decimal. Não use separador de milhar. A ferramenta rejeita 1.000 porque o valor é ambíguo.'),
+      sec('Histórico', 'Crie um período para cada padrão de consumo. Uma lacuna é consumo desconhecido. Um período de abstinência vale zero.'),
+      sec('Diretrizes e instrumentos', 'Os critérios seguem as fontes citadas e não passaram por revisão médica formal. Itens sem fonte confirmada ficam sem conclusão. Cada fonte tem um resultado independente. Um rastreio positivo não é um diagnóstico.'),
+      sec('Privacidade', 'Os dados ficam só na memória desta página. A ferramenta não usa cookies nem armazenamento do navegador, e não envia dados. Recarregar ou fechar a página apaga a sessão. O sistema pode manter o histórico de arquivos, a área de transferência, a memória e os arquivos exportados.'),
+      sec('Abertura local', 'Abra o arquivo em um navegador com JavaScript. Prévias de e-mail e de arquivos, comuns em celulares, podem bloquear scripts. A ferramenta não funciona nesses visualizadores.'),
+      h('h3', null, 'Glossário'),
+      h('dl', { class: 'pilha' }, [['ABV ou teor', 'Percentual de álcool por volume.'], ['Etanol', 'Massa de álcool puro.'], ['Dose-padrão', 'Quantidade de etanol definida por uma referência.'], ['Episódio', 'Ocorrência de consumo delimitada.'], ['Dia corrido', 'Cada dia do intervalo total.'], ['Dia de consumo', 'Dia com ingestão.'], ['Exposição cumulativa', 'Massa estimada ao longo dos períodos conhecidos.'], ['Rastreio', 'Identifica a necessidade de avaliação.'], ['Diagnóstico', 'Conclusão clínica conforme critérios aplicáveis.'], ['PDF', 'Portable Document Format, formato de documento.'], ['GHO', 'Global Health Observatory, observatório de dados da OMS.'], ['Vigitel', 'Vigilância de Fatores de Risco e Proteção para Doenças Crônicas por Inquérito Telefônico.']]
+        .map(([t, d]) => h('div', null, h('dt', null, h('strong', null, t)), h('dd', null, d))))];
+  }
+
+  const MODULOS = [
+    { id: 'clinicos', t: 'Dados clínicos', f: 'Dados usados por algumas regras e alertas.', modos: 'rapido completo rastreio abstinencia', corpo: corpoClinicos, st: () => stCampos(Object.values(E.paciente)) },
+    { id: 'episodios', t: 'Episódios de consumo', f: 'Ocasiões habituais e máximas.', modos: 'rapido completo', corpo: corpoEpisodios, st: () => st(!E.episodios.length ? 'nao' : D.episodios.every(x => x.c.estado === 'valido' && x.c.horas.estado === 'valido' && x.e.quando && x.e.dia) ? 'completo' : 'parcial', `Episódios: ${E.episodios.length}.`) },
+    { id: 'historico', t: 'Histórico', f: 'Períodos, lacunas e exposição cumulativa.', modos: 'completo', corpo: corpoHistorico, st: () => st(E.periodos.length === 1 && !E.periodos[0].tempo ? 'nao' : D.hist.estado === 'valido' ? 'completo' : 'parcial', `Períodos: ${E.periodos.length}. Lacunas: ${D.hist.lacunas.length}.`) },
+    { id: 'abst', t: 'Abstinência: última ingestão e antecedentes', f: 'Tempo desde a última ingestão e complicações prévias.', modos: 'completo abstinencia', corpo: corpoAbst, st: () => stCampos([E.abst.data, E.abst.convulsao, E.abst.delirium]) },
+    ...INSTRUMENTOS.map(i => ({ id: i.id, t: i.titulo, f: i.finalidade, modos: 'completo ' + i.modo, corpo: () => corpoInstrumento(i), st: () => stInstrumento(i) })),
+    { id: 'composicao', t: 'Composição do consumo', f: 'Participação de cada bebida.', modos: 'rapido completo', corpo: () => [vivo('co-g', () => E.graficos && grafComposicao()), vivo('co-t', tabComposicao)], st: () => st(D.ind.ag.abstinencia || D.ind.ag.estado === 'valido' ? 'completo' : D.ind.ag.estado === 'vazio' ? 'nao' : 'parcial', `Bebidas no período: ${D.periodo.registros.length}.`) },
+    { id: 'diretrizes', t: 'Comparação com diretrizes', f: 'Critérios de cada instituição.', modos: 'rapido completo', corpo: corpoDiretrizes, st: () => { const n = D.regras.filter(r => r.res.some(x => ['atingido', 'nao_atingido', 'faixa'].includes(x.estado))).length; return st(n ? 'parcial' : 'nao', `Regras: ${REGRAS.length}. Com resultado conclusivo: ${n}.`); } },
+    { id: 'editor', t: 'Texto para prontuário', f: 'Edição, cópia, TXT e impressão.', modos: 'rapido completo rastreio abstinencia', corpo: corpoEditor, st: () => st(D.ind.ag.estado === 'vazio' && E.editor.manual === null ? 'nao' : divergente() || D.ind.ag.estado !== 'valido' ? 'parcial' : 'completo', E.editor.manual === null ? 'Texto automático.' : divergente() ? 'Texto editado e desatualizado.' : 'Texto editado.') },
+    { id: 'memoria', t: 'Memória de cálculo', f: 'Fórmulas, entradas, conversões e divisores.', modos: 'rapido completo', corpo: () => vivo('mem', () => h('pre', null, R.memoria(E, D).join('\n'))), st: () => st(D.ind.ag.estado === 'vazio' ? 'nao' : D.ind.ag.estado === 'valido' ? 'completo' : 'parcial', 'Valores sem arredondamento de tela, com até 8 casas.') },
+    { id: 'referencias', t: 'Referências', f: 'Fontes, versões e limitações.', modos: 'rapido completo rastreio abstinencia', corpo: corpoReferencias, consulta: true },
+    { id: 'manual', t: 'Manual e glossário', f: 'Instruções disponíveis sem internet.', modos: 'rapido completo rastreio abstinencia', corpo: corpoManual, consulta: true }
+  ];
+  const EST_MOD = { nao: ['Não iniciado', ''], parcial: ['Parcial', 'atencao'], completo: ['Completo', ''], indisponivel: ['Indisponível', 'info'] };
+  function renderModulo(id) {
+    const m = MODULOS.find(x => x.id === id), el = $('mc-' + id);
+    if (m && el) trocar(el, m.corpo());
+  }
+  function regModulos() {
+    trocar($('r-modulos'), MODULOS.filter(m => m.modos.split(' ').includes(E.modo)).map(m => h('details', {
+      class: 'modulo', id: 'mod-' + m.id, open: !!E.abertos['m-' + m.id],
+      ontoggle: e => alternar('m-' + m.id, e.currentTarget)
+    }, h('summary', { id: 'ms-' + m.id, onfocus: () => { moduloAtual = sumarios().findIndex(s => s.id === 'ms-' + m.id); } }, h('h2', null, m.t),
+      vivo('mst-' + m.id, () => { if (m.consulta) return [h('span', null, m.f), etq('Consulta')]; const [e, r] = m.st(); return [h('span', null, m.f), etq(...EST_MOD[e]), h('span', null, r)]; }, { class: 'sub' })),
+    h('div', { class: 'corpo', id: 'mc-' + m.id }, m.corpo()))));
+    moduloAtual = -1;
+  }
+
+  const estruturas = { calculadora: regCalculadora, modulos: regModulos };
+  function tudo() {
+    cabecalho();
+    vivos.set('r-criticos', () => criticos().length ? h('section', { 'aria-label': 'Alertas críticos' }, h('ul', { class: 'lista' }, criticos().map(blocoAlerta))) : null);
+    regCalculadora(); regModulos(); painel(); atualizar();
+  }
+
+  /* ---------- Eventos globais ---------- */
+  document.addEventListener('click', e => { if (menuAberto && !e.target.closest('.menu')) { menuAberto = false; $('menu-caixa').hidden = true; $('bt-menu').setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('change', e => { if (e.target.closest('main')) anunciar(); });
+  const digita = el => el.closest && el.closest('main') && el.matches('input[type=text],textarea');
+  document.addEventListener('focusin', e => document.documentElement.classList.toggle('digitando', !!digita(e.target)));
+  document.addEventListener('focusout', e => { if (!e.relatedTarget) document.documentElement.classList.remove('digitando'); });
+  let larguraAnt = innerWidth;
+  addEventListener('resize', () => { medir(); if (innerWidth !== larguraAnt) { larguraAnt = innerWidth; atualizar(); } });
+  // Página restaurada pelo cache de navegação: apagar a sessão.
+  addEventListener('pageshow', e => { if (e.persisted) reiniciar(); });
+
+  aparencia(); derivar(); tudo();
+})();
+</script>
+</body>
+</html>

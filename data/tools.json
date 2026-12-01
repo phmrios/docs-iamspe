@@ -28,5 +28,10 @@
     "title": "Receituário Médico — Editor A4 com PDF",
     "description": "Editor de receituário simples direto na folha A4, com paginação automática, assinatura em imagem e exportação ou impressão em PDF vetorial. Nada é gravado nem enviado.",
     "url": "./receituário/dist/receituario.html"
+  },
+  {
+    "title": "Calculadora Clínica de Consumo de Álcool",
+    "description": "Cálculo do consumo em gramas e doses, comparação com diretrizes, questionários (AUDIT, CAGE, PAWSS, CIWA-Ar) e texto para prontuário. Ferramenta auxiliar; nada é gravado nem enviado.",
+    "url": "./calculadora%20de%20alcool/calculadora-clinica-alcool.html"
   }
 ]
